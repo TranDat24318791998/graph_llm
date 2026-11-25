@@ -1,0 +1,10 @@
+# Qwen2.5-7B-Instruct (bfloat16) on this project's vLLM server, 16384-token context.
+# Start it with: docker compose -f deploy/vllm/docker-compose.yaml up -d
+# The model name differs from the Ollama one on purpose: the weights are not the
+# 4-bit Q4_K_M quantization, so cached responses and run ids must not be mixed.
+base_url: http://127.0.0.1:8210/v1
+model: qwen2.5-7b-vllm-ctx16k
+temperature: 0.0
+seed: 0
+max_tokens: 1024
+timeout_s: 600.0
