@@ -74,8 +74,7 @@ services:
     # LightRAG index-building model. Same model as "qwen2.5:14b" on Ollama, in bfloat16.
     command:
       - --model=Qwen/Qwen2.5-14B-Instruct
-      # Not downloaded yet. Pin --revision here after the first download
-      # (the snapshot name under models/huggingface/hub/models--Qwen--Qwen2.5-14B-Instruct/snapshots/).
+      - --revision=cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8
       - --served-model-name=qwen2.5-14b-vllm-ctx16k
       - --dtype=bfloat16
       - --max-model-len=16384
