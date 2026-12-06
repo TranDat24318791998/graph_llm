@@ -1,0 +1,21 @@
+\chapter*{Tóm tắt}
+\addcontentsline{toc}{chapter}{Tóm tắt}
+
+Báo cáo này trình bày kết quả của Thực tập 2, giai đoạn nghiên cứu và thử nghiệm ban đầu của luận văn thạc sĩ với đề tài ``\thesistitlevi''. Đề tài đặt câu hỏi: khi tri thức vốn đã là một đồ thị, nên đưa đồ thị đó cho mô hình ngôn ngữ lớn (LLM) dưới dạng nào để mô hình trả lời câu hỏi tốt nhất. Tri thức được giữ cố định, là mạng lưới đường khu trung tâm Thành phố Hồ Chí Minh lấy từ OpenStreetMap; chỉ cách biểu diễn tri thức đó thay đổi.
+
+Thực tập 2 đã hoàn thành một vòng thử nghiệm trọn vẹn ở quy mô nhỏ, gồm bốn phần. Thứ nhất, một \emph{đồ thị chuẩn} gồm 2.169 nút và 4.651 cạnh có hướng, với lớp con đường (528 đường), lớp giao lộ (1.247 giao lộ), quy định cấm rẽ và ranh giới 18 phường. Thứ hai, một bộ 500 câu hỏi tiếng Việt thuộc năm dạng (thuộc tính, quan hệ kề nhau, suy luận nhiều bước theo chiều lưu thông, lộ trình hợp lệ ngắn nhất, tổng hợp trên một phường); đáp án và bằng chứng của mọi câu do chương trình tính từ đồ thị chuẩn. Thứ ba, sáu cách đưa đồ thị cho LLM (không ngữ cảnh, văn bản truy xuất theo độ tương tự, LightRAG, đồ thị con với hai cách gọi tên nút, văn bản chọn theo đồ thị) cùng hai mức ngữ cảnh lý tưởng, chạy trong cùng điều kiện. Thứ tư, bộ chấm điểm tự động tách lỗi tìm thông tin khỏi lỗi dùng thông tin.
+
+Kết quả thăm dò với mô hình Qwen3-32B cho thấy: ba cách dùng văn bản đạt độ chính xác ngang nhau (54--55\% trên 500 câu), còn đồ thị con viết thành danh sách cạnh đạt 35--38\%, ngược với giả thuyết ban đầu; chênh lệch này chưa tách được ảnh hưởng của cách viết khỏi ảnh hưởng của nội dung, vì văn bản nêu sẵn một số dữ kiện ở mức con đường mà danh sách cạnh không có; khi được cho sẵn bằng chứng và phải trả lời ngay, không có bước suy luận, mô hình đạt 68\% với văn bản và 56\% với đồ thị; câu hỏi lộ trình và câu hỏi tổng hợp chưa cách nào giải được; đồ thị do LightRAG dựng giữ gần trọn quan hệ giao nhau nhưng chỉ còn khôi phục được chiều của 53\% đoạn đường một chiều. Mỗi cách mới chạy một cấu hình với một mô hình thay thế, nên các con số này định hướng cho bước tiếp theo chứ chưa phải kết luận của luận văn.
+
+Từ các kết quả đó, báo cáo xác định những phần sẽ phát triển để hoàn thành luận văn: chạy lại với các mô hình dự kiến, khảo sát cấu hình của từng cách biểu diễn, mở rộng và chia bộ câu hỏi, cài đặt cách dùng công cụ tính toán trên đồ thị, và xây dựng phương pháp chọn cách biểu diễn theo từng câu hỏi.
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+\begin{english}
+This report presents the results of ``Thực tập 2'', the initial research stage of a master's thesis that asks how a knowledge graph should be presented to a large language model (LLM) for question answering. The knowledge is held fixed, namely the road network of central Ho Chi Minh City from OpenStreetMap, and only its representation varies.
+
+The stage delivered one complete small-scale round: a reference graph (2,169 nodes, 4,651 directed edges, with street, junction, turn-restriction and ward layers); a set of 500 Vietnamese questions of five types whose answers and required evidence are computed by code; six ways of presenting the graph to the LLM plus two oracle contexts, run under identical conditions; and automatic scoring that separates retrieval errors from usage errors.
+
+Exploratory results with Qwen3-32B show that the three text-based methods are on par (54--55\% of 500 questions) while subgraphs serialised as edge lists reach 35--38\%, contrary to the initial hypothesis; this gap does not yet separate the effect of the format from the effect of the content, because the text states some street-level facts that the edge lists do not contain; with the evidence given and a single answer without a reasoning step, the model reaches 68\% (text) and 56\% (graph); route and aggregation questions remain unsolved; and the graph built by LightRAG keeps almost all ``meets'' relations but the direction of only 53\% of one-way segments. Each method was run in a single configuration with a substitute model, so these numbers guide the next steps and are not thesis conclusions. The report closes with the work planned to complete the thesis.
+\end{english}

@@ -1,0 +1,215 @@
+\section{Kết quả}
+\label{sec:results}
+
+\paragraph{Cách đọc các số liệu trong mục này.} Đây là kết quả thăm dò của một vòng chạy: mỗi cách biểu diễn một cấu hình, một mô hình trả lời (Qwen3-32B, là mô hình thay thế), 500 câu đều thuộc tập phát triển. Các con số cho biết quy trình chạy được từ đầu đến cuối và gợi ý chỗ cần đào sâu; chúng chưa đủ để kết luận cách nào tốt hơn nói chung. Mọi bảng dưới đây do chương trình sinh từ tám lượt chạy.
+
+\subsection{Độ chính xác theo cách biểu diễn và dạng câu hỏi}
+
+\begin{table}[htbp]
+\centering
+\caption{Tỉ lệ câu đúng (\%), 100 câu mỗi dạng. Khoảng tin cậy Wilson 95\% rộng khoảng $\pm 10$ điểm ở mỗi ô theo dạng và $\pm 4$ điểm ở cột tổng, với giả định các câu hỏi độc lập với nhau.}
+\label{tab:accuracy}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Cách biểu diễn & L1 & L2 & L3 & L4 & L5 & Cả 500 câu \\
+\midrule
+M0 -- không ngữ cảnh & 45 & 19 & 11 & 29 & 15 & 23,8 \\
+M1 -- văn bản, chọn theo độ tương tự & 98 & 69 & 56 & 28 & 26 & 55,4 \\
+M2 -- LightRAG & 98 & 63 & 53 & 36 & 19 & 53,8 \\
+M3 -- đồ thị con, mã nút & 72 & 28 & 27 & 29 & 20 & 35,2 \\
+M3N -- đồ thị con, tên giao lộ & 72 & 35 & 39 & 31 & 13 & 38,0 \\
+M3T -- văn bản chọn theo đồ thị & 95 & 60 & 60 & 35 & 26 & 55,2 \\
+\midrule
+A1T -- ngữ cảnh lý tưởng, văn bản & 99 & 77 & 68 & 43 & 54 & 68,2 \\
+A1G -- ngữ cảnh lý tưởng, đồ thị & 79 & 61 & 68 & 40 & 33 & 56,2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{accuracy_by_type.pdf}
+\caption{Tỉ lệ câu đúng theo cách biểu diễn và dạng câu hỏi (số liệu của Bảng~\ref{tab:accuracy}).}
+\label{fig:accuracy}
+\end{figure}
+
+Nhận xét từ Bảng~\ref{tab:accuracy} và Hình~\ref{fig:accuracy}:
+
+\begin{itemize}
+  \item \textbf{Mức sàn.} M0 đạt 45\% ở L1 và 29\% ở L4 chủ yếu nhờ các câu có/không và câu chọn một trong hai; ở các câu phải nêu tên, liệt kê hay tính toán, M0 gần như bằng 0 (ví dụ 0/10 ở độ dài đường, 0/12 ở liệt kê đường giao nhau). \emph{Mức đoán}, tính bằng cách chọn ngẫu nhiên trong các phương án được nêu ở câu có/không và câu chọn, và tính sai mọi câu khác, là khoảng 33\% ở L1, 15\% ở L2, 10\% ở L3, 25\% ở L4 và 8\% ở L5 (18\% trên cả bộ). M0 gần mức này ở L2--L4, nhưng cao hơn ở L1 (45\%).
+  \item \textbf{Ba cách dùng văn bản (M1, M2, M3T) ngang nhau} ở mức 54--55\% trên cả bộ; so sánh từng cặp không cho thấy khác biệt (kiểm định McNemar: $p$ từ 0,47 đến 1,0).
+  \item \textbf{Hai cách đưa đồ thị con (M3, M3N) thấp hơn} (35--38\%), dù ngữ cảnh của chúng chứa đủ bằng chứng thường xuyên hơn M1 (Bảng~\ref{tab:evidence}). Trên 500 câu, khác biệt so với M1 có ý nghĩa thống kê (McNemar: $p < 0{,}001$ cho cả M3 và M3N); M3 và M3N không khác nhau ($p = 0{,}17$). Chênh lệch này không đo riêng cách viết: danh sách cạnh thiếu một số dữ kiện mà văn bản nêu sẵn (Mục~\ref{sec:knowledge-asymmetry}).
+  \item \textbf{Điểm thành phần.} Trên 60 câu L2 có đáp án là một tập tên đường, F1 trung bình là 0,03 (M0), 0,80 (M1), 0,71 (M2), 0,50 (M3), 0,54 (M3N), 0,78 (M3T), 0,89 (A1T) và 0,79 (A1G). M3 chỉ trùng khít đáp án ở 5/60 câu nhưng đạt F1 0,50: câu trả lời của M3 thường đúng một phần, nên khoảng cách với văn bản theo F1 nhỏ hơn theo tỉ lệ câu đúng.
+  \item \textbf{L4 và L5 yếu ở mọi cách,} kể cả hai mức ngữ cảnh lý tưởng: không cách nào trong sáu cách đầu vượt 36\% ở L4 và 26\% ở L5.
+  \item \textbf{Giới hạn về thống kê.} Các câu hỏi không độc lập với nhau: 80 câu L3 hỏi trên 17 đường một chiều, và 100 câu L5 hỏi trên 6 phường. Khoảng tin cậy và kiểm định nêu trên giả định độc lập nên hẹp hơn thực tế. Mỗi đặc tả chỉ có 6--18 câu, nên các so sánh ở mức đặc tả (ví dụ 6/10 so với 10/10) chỉ có giá trị gợi ý. Mỗi lượt chỉ chạy một lần.
+\end{itemize}
+
+\subsection{Ngữ cảnh có đủ bằng chứng không, và mô hình dùng nó thế nào}
+
+Bảng~\ref{tab:evidence} gộp hai phép đo: số câu mà ngữ cảnh chứa đủ toàn bộ bằng chứng, và trong số đó có bao nhiêu câu được trả lời đúng.
+
+\begin{table}[htbp]
+\centering
+\caption{Số câu có ngữ cảnh chứa đủ bằng chứng theo cạnh (theo dạng, trên 100; và tổng, trên 500), số câu đúng trong các câu đủ bằng chứng, và số câu đúng dù ngữ cảnh thiếu bằng chứng.}
+\label{tab:evidence}
+\small
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{6}{c}{Số câu đủ bằng chứng} & \multicolumn{2}{c}{Đúng khi đủ} & Đúng dù \\
+\cmidrule(lr){2-7}\cmidrule(lr){8-9}
+Cách & L1 & L2 & L3 & L4 & L5 & Tổng & Số câu & Tỉ lệ & thiếu \\
+\midrule
+M1 & 100 & 40 & 37 & 8 & 5 & 190 & 162 & 85\% & 115 \\
+M2 & 98 & 50 & 58 & 8 & 34 & 248 & 171 & 69\% & 98 \\
+M3 & 99 & 73 & 94 & 36 & 11 & 313 & 143 & 46\% & 33 \\
+M3N & 93 & 68 & 90 & 25 & 7 & 283 & 149 & 53\% & 41 \\
+M3T & 100 & 68 & 57 & 17 & 22 & 264 & 204 & 77\% & 72 \\
+A1T & 100 & 100 & 100 & 79 & 85 & 464 & 317 & 68\% & 24 \\
+A1G & 100 & 100 & 100 & 100 & 90 & 490 & 277 & 57\% & 4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Đủ bằng chứng theo cạnh là điều kiện đủ, không phải điều kiện cần.} M1 trả lời đúng 277 câu, nhưng chỉ 162 câu trong đó có ngữ cảnh chứa đủ bằng chứng; 115 câu còn lại đúng dù ngữ cảnh thiếu (M2: 98 câu; M3T: 72 câu; M3: 33 câu). Có hai nguyên nhân: một câu văn tổng hợp trong văn bản đã chứa đáp án mà không cần từng cạnh (Mục~\ref{sec:representations}), và câu có/không có thể được đoán đúng. Vì vậy ``thiếu bằng chứng theo cạnh'' không đồng nghĩa với ``thiếu thông tin để trả lời'', và các con số về lỗi tìm thông tin ở Bảng~\ref{tab:error-stages} là cận trên của số lỗi thật sự do tìm thiếu.
+  \item \textbf{Tìm đủ và dùng đúng là hai việc khác nhau.} M3 đưa đủ bằng chứng cho 94 câu L3 nhưng chỉ đúng 27 câu trong số đó; M3T đưa đủ cho 57 câu và đúng 44 câu trong số đó. Tỉ lệ 85\% của M1 cần đọc thận trọng: các câu M1 tìm đủ bằng chứng phần lớn là câu L1 và L2 dễ.
+  \item \textbf{Với ngữ cảnh lý tưởng, dạng văn bản cho kết quả cao hơn dạng đồ thị, nhưng hai dạng không chứa cùng dữ kiện.} A1T đạt 68,2\% và A1G đạt 56,2\% trên cả bộ; chênh lệch lớn nhất ở L1 (99 so với 79) và L5 (54 so với 33). Một phần chênh lệch đến từ nội dung chứ không từ cách viết (Mục~\ref{sec:knowledge-asymmetry}). Ở đặc tả ``con đường có đoạn nào có dải phân cách không'', A1G đúng 6/10 và M3 đúng 4/10, tức ngang mức đoán, vì danh sách cạnh không đánh dấu đường đôi; A1T đúng 10/10. Ở đặc tả ``tổng chiều dài của con đường'', A1G đúng 5/10 và A1T đúng 10/10: văn bản nêu sẵn con số, còn dòng mở đầu của danh sách cạnh không nêu quy ước tính theo tim đường. Ở đặc tả ``đường một chiều trên toàn tuyến'' (A1G 6/10, A1T 10/10), thông tin có trong các dòng cạnh nhưng mô hình phải tự tổng hợp. Ngoài ra, A1T không phải ngữ cảnh lý tưởng ở 36 câu (thiếu bằng chứng do bị cắt ngân sách hoặc do cạnh không tên).
+  \item \textbf{Có việc dạng đồ thị cho kết quả cao hơn hẳn:} hỏi giao lộ thứ hai trên đường một chiều, A1G đúng 10/10 còn A1T đúng 0/10 (mô hình trả lời giao lộ thứ nhất); hỏi đường đầu tiên chuyển sang trên lộ trình, A1G 7/10, A1T 3/10. Kết quả này cần đọc cùng một lưu ý: bằng chứng dạng đồ thị không chứa cạnh của con đường cắt ngang ở giao lộ thứ nhất, nên mô hình không có tên đó để trả lời nhầm (Phụ lục~\ref{app:examples}); với đồ thị con đầy đủ của M3, cùng đặc tả này chỉ đúng 1/10.
+  \item \textbf{Ngân sách cắt mất bằng chứng ở L4 và L5.} Vùng lân cận 2 bước quanh bốn con đường của hai đầu mút, hay toàn bộ một phường, không vừa 16.000 ký tự: ngữ cảnh của M3 bị cắt ở 66 câu L4 và 84 câu L5. Ngay cả ngữ cảnh lý tưởng dạng văn bản cũng bị cắt ở 53 câu L5. Cùng một nội dung, dạng đồ thị gọn hơn dạng văn bản: bằng chứng của một câu L5 dài trung vị 5.879 ký tự ở dạng đồ thị và 15.624 ký tự ở dạng văn bản.
+\end{itemize}
+
+\subsection{Lỗi sinh ra ở khâu nào}
+
+\begin{table}[htbp]
+\centering
+\caption{Số câu sai theo khâu hỏng đầu tiên (trên 500 câu).}
+\label{tab:error-stages}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & Số câu & Định & Không & Liên kết & Tìm & Dùng \\
+Cách & sai & dạng & ngữ cảnh & thực thể & thông tin & thông tin \\
+\midrule
+M0 & 381 & 0 & 381 & 0 & 0 & 0 \\
+M1 & 223 & 0 & 0 & 0 & 195 & 28 \\
+M2 & 231 & 0 & 0 & 0 & 154 & 77 \\
+M3 & 324 & 1 & 0 & 0 & 154 & 169 \\
+M3N & 310 & 0 & 0 & 0 & 176 & 134 \\
+M3T & 224 & 0 & 0 & 0 & 164 & 60 \\
+A1T & 159 & 0 & 0 & 0 & 12 & 147 \\
+A1G & 219 & 0 & 0 & 0 & 6 & 213 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{error_stages.pdf}
+\caption{Số câu sai theo khâu hỏng đầu tiên (số liệu của Bảng~\ref{tab:error-stages}).}
+\label{fig:error-stages-chart}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Câu sai của các cách dùng văn bản phần lớn có ngữ cảnh thiếu bằng chứng theo cạnh} (M1: 195/223); câu sai của M3 chia đôi giữa thiếu bằng chứng và đủ bằng chứng. Như đã nêu ở trên, đây là cận trên của lỗi do tìm thiếu: M1 cũng trả lời đúng 115 câu có ngữ cảnh thiếu bằng chứng theo cạnh.
+  \item \textbf{Có đủ bằng chứng mà vẫn sai nhiều:} khi bằng chứng nằm sẵn trong ngữ cảnh và mô hình phải trả lời ngay trong một lượt, mô hình vẫn sai 147 câu (văn bản) và 213 câu (đồ thị). Với dạng đồ thị, một phần trong số này là thiếu dữ kiện chứ không phải dùng sai (Mục~\ref{sec:knowledge-asymmetry}). Các câu còn lại tập trung ở việc phải đếm, cộng độ dài, lọc theo điều kiện hoặc ghép nhiều bước: cả hai mức ngữ cảnh lý tưởng đúng 0/10 ở độ dài lộ trình (mô hình không cộng các đoạn), và chỉ 0--2/10 ở ``bao nhiêu đường dài hơn ngưỡng''.
+  \item \textbf{Không có lỗi liên kết thực thể.} Khâu này chỉ được kiểm tra ở ba cách có bước nhận diện thực thể (M3, M3N, M3T). Câu hỏi dùng đúng tên đường và tên phường của đồ thị nên việc so khớp tên luôn thành công; vòng này vì vậy chưa đo được khâu liên kết thực thể.
+  \item \textbf{Lỗi định dạng gần như không có} (1 trong 4.000 câu trả lời: một lộ trình lặp tên một con đường đến hết giới hạn token).
+\end{itemize}
+
+\subsection{Lộ trình}
+
+Trong 100 câu L4 có 18 câu yêu cầu nêu cả lộ trình (Bảng~\ref{tab:routes}).
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả chấm 18 câu yêu cầu nêu lộ trình.}
+\label{tab:routes}
+\small
+\begin{tabularx}{\textwidth}{@{}Yrrrrrrrr@{}}
+\toprule
+ & M0 & M1 & M2 & M3 & M3N & M3T & A1T & A1G \\
+\midrule
+Hợp lệ (đi được, đúng chiều, không rẽ ở chỗ cấm) & 1 & 0 & 3 & 0 & 0 & 1 & 6 & 4 \\
+Hợp lệ và ngắn nhất (tính là đúng) & 1 & 0 & 2 & 0 & 0 & 1 & 5 & 4 \\
+Đi được nhưng ngược chiều hoặc vi phạm cấm rẽ & 3 & 7 & 5 & 3 & 3 & 7 & 1 & 0 \\
+Chiều dài nêu ra lệch không quá 10\% (không tính vào đúng sai) & 3 & 0 & 1 & 0 & 0 & 0 & 1 & 0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Các câu L4 dạng có/không và so sánh kéo điểm L4 lên mức 28--36\%, gần mức đoán. Với câu phải tự dựng lộ trình, sáu cách đầu gần như không làm được (nhiều nhất 2/18 lộ trình đúng, ở M2); lỗi hay gặp nhất của các cách dùng văn bản là nêu một dãy đường có thật nhưng phải đi ngược chiều mới đi được (7/18 ở M1 và M3T).
+
+Hai điểm về cách chấm cần lưu ý khi đọc bảng này. Thứ nhất, chiều dài mô hình nêu không được tính vào đúng sai (Mục~\ref{sec:experiment-setup}); nếu tính, gần như không câu nào đúng, vì mô hình hầu như không cộng đúng chiều dài các đoạn. Thứ hai, ở 3 trong 18 câu, A1G nêu một địa danh (ví dụ ``Ngã sáu Phù Đổng'') như một con đường và cả ba câu bị tính sai. Trong ngữ cảnh dạng đồ thị, tên địa danh đứng ở đúng vị trí của tên đường, nên đây là hệ quả của cách viết ngữ cảnh và của quy tắc chấm hơn là một lỗi suy luận (Phụ lục~\ref{app:examples}).
+
+\subsection{Chi phí}
+
+\begin{table}[htbp]
+\centering
+\caption{Chi phí trung bình mỗi câu hỏi.}
+\label{tab:cost}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & Token & Token & Số lần & Thời gian & Ngữ cảnh \\
+Cách & đầu vào & đầu ra & gọi LLM & (giây) & (ký tự) \\
+\midrule
+M0 & 271 & 10 & 1 & 0,3 & 0 \\
+M1 & 5.680 & 15 & 1 & 1,1 & 15.844 \\
+M2 & 6.068 & 75 & 2 & 2,4 & 16.000 \\
+M3 & 5.308 & 19 & 1 & 0,8 & 9.953 \\
+M3N & 5.414 & 19 & 1 & 0,8 & 11.938 \\
+M3T & 5.693 & 16 & 1 & 0,7 & 15.818 \\
+A1T & 2.005 & 15 & 1 & 0,5 & 5.157 \\
+A1G & 1.430 & 13 & 1 & 0,4 & 2.468 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+M2 còn có chi phí dựng chỉ mục một lần: 76 phút, 334 lần gọi LLM, khoảng 624 nghìn token đầu vào và 535 nghìn token đầu ra, cho ra một đồ thị 1.601 thực thể và 3.534 quan hệ. Các cách khác không cần LLM để chuẩn bị. Thời gian trả lời của bảy lượt đầu được đo khi máy chủ đang đồng thời dựng chỉ mục, nên chỉ nên so tương đối. Hai mức ngữ cảnh lý tưởng cho thấy bằng chứng thật sự cần thiết gọn hơn nhiều so với ngữ cảnh mà các cách đang đưa vào: khoảng 1.400--2.000 token so với 5.300--6.100 token.
+
+\subsection{Đối chiếu đồ thị của LightRAG với đồ thị chuẩn}
+
+Đồ thị mà LightRAG dựng từ bộ văn bản (1.601 thực thể, 3.534 quan hệ, vô hướng) được đối chiếu với đồ thị chuẩn bằng chương trình, không gọi mô hình (thí nghiệm bóc tách A2, bản đầu). Tên được so khớp sau khi chuẩn hóa.
+
+\begin{table}[htbp]
+\centering
+\caption{Đồ thị do LightRAG dựng giữ được gì so với đồ thị chuẩn.}
+\label{tab:a2}
+\small
+\begin{tabularx}{\textwidth}{@{}L{0.17\textwidth}Yr@{}}
+\toprule
+Loại tri thức & Phép đo & Kết quả \\
+\midrule
+Thực thể đường & Con đường trong văn bản có thực thể cùng tên & 528/528 (100\%) \\
+ & Con đường bị tách thành hơn một thực thể (ví dụ ``Đường X'' và ``X'') & 231/528 (44\%) \\
+Quan hệ ``giao với'' & Cặp đường thường giao nhau trong đồ thị chuẩn có quan hệ tương ứng (độ phủ) & 775/776 (99,9\%) \\
+ & Quan hệ giữa hai đường thường là đúng (độ chính xác) & 1.304/1.331 (98,0\%) \\
+Phường & Quan hệ đường--phường được giữ lại & 639/639 (100\%) \\
+Chiều lưu thông & Đoạn một chiều còn khôi phục được chiều từ tên hoặc mô tả của thực thể, quan hệ & 461/869 (53\%) \\
+ & Đoạn một chiều bị ghi ngược chiều & 1/869 \\
+Cấm rẽ & Quy định cấm rẽ còn được ghi trong mô tả nào đó & 17/36 (47\%) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Lớp ``đường nào giao với đường nào'' và ``đường nào thuộc phường nào'' được giữ gần như trọn vẹn. Tri thức có hướng thì mất khoảng một nửa: đồ thị của LightRAG vô hướng, chiều lưu thông chỉ còn nằm trong lời văn mô tả, và 47\% số đoạn một chiều không còn khôi phục được chiều. Thực thể cũng bị phân mảnh: 44\% số con đường ứng với hơn một thực thể. Các con số này so đồ thị trích được với nội dung của văn bản nguồn; chúng không phải độ chính xác trả lời.
+
+\subsection{Đối chiếu với các giả thuyết}
+
+\begin{table}[htbp]
+\centering
+\caption{Các giả thuyết nêu trước khi chạy và kết quả của vòng này.}
+\label{tab:hypotheses}
+\small
+\begin{tabularx}{\textwidth}{@{}L{0.36\textwidth}Y@{}}
+\toprule
+Giả thuyết & Kết quả \\
+\midrule
+H1: M3, M3N, M3T chính xác hơn M1 và M2 ở L2 và L3 & Không được ủng hộ. M3 và M3N thấp hơn M1 rõ rệt ở cả hai dạng; M3T ngang M1 \\
+H2: M2 không chính xác hơn M1 ở L3 và L4 & Phù hợp ở L3 (53 so với 56). Ở L4, M2 cao hơn M1 (36 so với 28) nhưng trong khoảng sai số \\
+H3: mọi cách đều dưới 50\% ở L4 và L5 & Phù hợp \\
+H4: M0 gần mức đoán & Phù hợp một phần: M0 gần mức đoán ở L2, L3 và L4 (19, 11 và 29 so với khoảng 15, 10 và 25), nhưng cao hơn ở L1 (45 so với khoảng 33). Mức đoán được tính sau khi chạy \\
+H5: với ngữ cảnh lý tưởng, L1 và L2 trên 80\%; lỗi còn lại ở L3--L5 là lỗi dùng thông tin & Phù hợp một phần: A1T đạt 99\% ở L1 nhưng 77\% ở L2; A1G chỉ 79\% và 61\%. Câu sai còn lại hầu hết có đủ bằng chứng theo cạnh (A1T 147/159, A1G 213/219); với A1G một phần trong đó là thiếu dữ kiện \\
+\bottomrule
+\end{tabularx}
+\end{table}

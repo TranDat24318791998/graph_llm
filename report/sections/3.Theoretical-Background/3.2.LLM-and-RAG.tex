@@ -1,0 +1,8 @@
+\section{Mô hình ngôn ngữ lớn và RAG}
+\label{sec:llm-rag}
+
+Một mô hình ngôn ngữ lớn nhận đầu vào là một chuỗi văn bản (lời nhắc) và sinh ra văn bản tiếp theo. Tri thức của mô hình được cố định tại thời điểm huấn luyện, nên mô hình không biết các dữ liệu riêng hoặc dữ liệu chi tiết như mạng đường của một thành phố.
+
+RAG kết hợp một mô hình sinh với một bộ truy xuất: với mỗi câu hỏi, hệ thống tìm các đoạn văn liên quan trong kho tài liệu và đưa chúng vào lời nhắc của mô hình sinh~\cite{lewis2020rag}. Ở dạng phổ biến, tài liệu được chia đoạn, mỗi đoạn được một mô hình nhúng mã hóa thành một véc-tơ; câu hỏi cũng được mã hóa, và các đoạn có độ tương tự cosine cao nhất với câu hỏi được chọn. Phần của lời nhắc chứa các đoạn này gọi là \emph{ngữ cảnh}.
+
+Hai giới hạn của RAG có liên quan trực tiếp đến đề tài. Thứ nhất, độ tương tự về nghĩa không bảo đảm các đoạn được chọn chứa đủ thông tin cần để trả lời, nhất là khi câu trả lời cần ghép nhiều đoạn. Thứ hai, có đủ thông tin trong ngữ cảnh không bảo đảm mô hình dùng được nó: LLM dùng kém thông tin nằm giữa một đầu vào dài~\cite{liu2024lostinthemiddle}. Đề tài đo riêng hai giới hạn này (Mục~\ref{sec:metrics}).

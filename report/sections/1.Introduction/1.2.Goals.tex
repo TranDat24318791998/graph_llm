@@ -1,0 +1,94 @@
+\section{Mục tiêu}
+\label{sec:goals}
+
+\subsection{Đề tài luận văn}
+
+Đề tài của luận văn là ``\thesistitlevi''. Bài toán được phát biểu như sau. Cho một đồ thị mạng lưới đường $G$ và một tập câu hỏi tiếng Việt $Q$ có đáp án tính được từ $G$. Luận văn giữ nguyên tri thức ($G$) và LLM trả lời, chỉ thay đổi cách đưa $G$ cho LLM, để xác định cách nào cho độ chính xác cao nhất với từng dạng câu hỏi và với chi phí bao nhiêu, và khi trả lời sai thì lỗi phát sinh ở khâu nào. Từ các kết quả đó, luận văn đề xuất một phương pháp chọn cách đưa đồ thị vào theo từng câu hỏi.
+
+Luận văn xét năm cách biểu diễn (Bảng~\ref{tab:representations-overview}) và năm dạng câu hỏi (Bảng~\ref{tab:question-types-overview}).
+
+\begin{table}[htbp]
+\centering
+\caption{Năm cách biểu diễn đồ thị cho LLM trong đề tài.}
+\label{tab:representations-overview}
+\begin{tabularx}{\textwidth}{@{}lL{0.27\textwidth}Y@{}}
+\toprule
+Mã & Tên & LLM nhận được gì \\
+\midrule
+M0 & Không truy xuất & Chỉ câu hỏi \\
+M1 & Văn bản & Các đoạn văn mô tả đường, sinh từ đồ thị chuẩn \\
+M2 & Đồ thị do LLM tự dựng & Ngữ cảnh do một hệ Graph RAG tạo từ đồ thị mà nó dựng lại từ văn bản của M1 \\
+M3 & Đồ thị con & Một phần của đồ thị chuẩn, viết thành chữ \\
+M4 & Công cụ & Kết quả của các hàm hoặc truy vấn mà LLM gọi trên đồ thị chuẩn \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Năm dạng câu hỏi, xếp theo độ khó tăng dần.}
+\label{tab:question-types-overview}
+\begin{tabularx}{\textwidth}{@{}lL{0.3\textwidth}Y@{}}
+\toprule
+Mã & Dạng & Ví dụ \\
+\midrule
+L1 & Thuộc tính của một đường & Đường X là đường một chiều hay hai chiều? \\
+L2 & Quan hệ kề nhau & Những đường nào giao với đường X? \\
+L3 & Nhiều bước, có xét chiều lưu thông & Đi đúng chiều trên đường một chiều X từ giao lộ với đường Y, giao lộ tiếp theo là với đường nào? \\
+L4 & Lộ trình hợp lệ ngắn nhất & Ô tô đi từ giao lộ A đến giao lộ B qua những đường nào? \\
+L5 & Tổng hợp trên một khu vực & Phường P có bao nhiêu đường một chiều? \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Câu hỏi nghiên cứu}
+
+Luận văn trả lời bốn câu hỏi nghiên cứu.
+
+\begin{description}
+  \item[RQ1.] Với mỗi dạng câu hỏi, cách biểu diễn nào cho độ chính xác cao nhất, và với chi phí bao nhiêu?
+  \item[RQ2.] Khi trả lời sai, nguyên nhân là không lấy được thông tin cần thiết, hay LLM đã có thông tin mà không dùng được?
+  \item[RQ3.] Khi LLM tự dựng đồ thị từ văn bản (M2), các sự kiện cần để trả lời câu hỏi được giữ đúng, bị mất, hay bị sai lệch, đặc biệt là chiều lưu thông?
+  \item[RQ4.] Có thể thiết kế một phương pháp chính xác hơn hoặc rẻ hơn cách biểu diễn đơn lẻ tốt nhất không?
+\end{description}
+
+RQ1--RQ3 có tính chẩn đoán. RQ4 là đóng góp về phương pháp của luận văn và được xây dựng trên kết quả của ba câu hỏi đầu.
+
+\subsection{Mục tiêu của Thực tập 2}
+
+Thực tập 2 là phần nghiên cứu và thử nghiệm ban đầu của luận văn. Ba yêu cầu của Thực tập 2 và phần tương ứng trong báo cáo được nêu ở Bảng~\ref{tab:internship-requirements}.
+
+\begin{table}[htbp]
+\centering
+\caption{Yêu cầu của Thực tập 2 và nội dung đáp ứng trong báo cáo.}
+\label{tab:internship-requirements}
+\begin{tabularx}{\textwidth}{@{}L{0.27\textwidth}YL{0.16\textwidth}@{}}
+\toprule
+Yêu cầu & Nội dung đã thực hiện & Vị trí \\
+\midrule
+Xác định được đề tài & Phát biểu bài toán, bốn câu hỏi nghiên cứu, khảo sát công trình liên quan và khoảng trống nghiên cứu & Chương~\ref{chap:introduction}, \ref{chap:related-works}, \ref{chap:background} \\
+Có những thử nghiệm ban đầu & Một vòng thử nghiệm trọn vẹn: đồ thị chuẩn, 500 câu hỏi, sáu cách biểu diễn và hai mức ngữ cảnh lý tưởng, chấm điểm và phân tích lỗi & Chương~\ref{chap:proposed-solutions} \\
+Xác định được những phần sẽ phát triển để hoàn thành luận văn & Các giới hạn của vòng thử nghiệm và kế hoạch cho từng câu hỏi nghiên cứu & Chương~\ref{chap:conclusion} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mục tiêu cụ thể của vòng thử nghiệm là có đủ mọi khâu chạy được từ đầu đến cuối và có số liệu sơ bộ cho RQ1--RQ3, trước khi mở rộng quy mô. Bảng~\ref{tab:proposal-vs-internship} đối chiếu thiết kế đầy đủ của luận văn với phần đã làm trong Thực tập 2.
+
+\begin{table}[htbp]
+\centering
+\caption{Thiết kế của luận văn và phần đã thực hiện trong Thực tập 2.}
+\label{tab:proposal-vs-internship}
+\begin{tabularx}{\textwidth}{@{}L{0.36\textwidth}Y@{}}
+\toprule
+Thiết kế của luận văn & Thực tập 2 \\
+\midrule
+Đồ thị mạng lưới đường của nhiều khu vực & Một vùng khoảng $3{,}6 \times 4{,}7$ km quanh Quận 1 cũ, đủ mọi cấp đường ô tô đi được \\
+Khoảng 400 câu hỏi mỗi dạng, chia tập phát triển và tập kiểm tra & 500 câu, 100 câu mỗi dạng, đều thuộc tập phát triển \\
+Năm cách biểu diễn M0--M4 & M0, M1, M2, M3 và hai biến thể của M3; chưa làm M4 \\
+Mỗi cách biểu diễn được khảo sát nhiều cấu hình & Mỗi cách một cấu hình; kết quả ở mức thăm dò \\
+Các thí nghiệm bóc tách A1--A5 & A1 (cho sẵn bằng chứng) và bản đầu của A2 (đối chiếu đồ thị do LLM dựng); chưa làm A3 (cách viết đồ thị), A4 (kích thước đồ thị), A5 (thành phố thứ hai) \\
+Phương pháp đề xuất cho RQ4 & Chưa làm; căn cứ ban đầu nêu ở Mục~\ref{sec:discussion} \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,127 @@
+\section{Bộ câu hỏi}
+\label{sec:question-set}
+
+\subsection{Yêu cầu}
+
+Bộ câu hỏi của Thực tập 2 (phiên bản v0.4) gồm 500 câu, mỗi dạng L1--L5 có 100 câu, và phải thỏa ba yêu cầu.
+
+\begin{itemize}
+  \item \textbf{Đáp án do chương trình tính từ đồ thị chuẩn.} Không có đáp án nào do người hay LLM viết.
+  \item \textbf{Mỗi câu hỏi ghi lại bằng chứng cần thiết:} tập nút và cạnh của đồ thị chuẩn mà chương trình dùng để tính ra đáp án. Có đủ các cạnh này là điều kiện đủ để trả lời, chưa phải điều kiện cần: một câu văn đã tổng hợp sẵn có thể chứa đáp án mà không nhắc đến từng cạnh (Mục~\ref{sec:results}).
+  \item \textbf{Câu hỏi đa dạng về cách hỏi nhưng định nghĩa không đổi.} Cùng một khái niệm (ví dụ ``đi qua phường'') phải có cùng một nghĩa ở mọi câu.
+\end{itemize}
+
+So với hai bộ câu hỏi thử trước đó (mỗi dạng một mẫu câu, LLM viết lại câu chữ), bộ v0.4 thay đổi hai điểm. Thứ nhất, mỗi dạng có khoảng mười \emph{đặc tả câu hỏi} khác nhau thay vì một. Thứ hai, không dùng LLM khi sinh câu hỏi: toàn bộ câu chữ được viết sẵn thành mẫu và được soát trước, nên bộ câu hỏi tái lập được từng byte.
+
+\subsection{Quy trình tạo một câu hỏi}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.55cm and 0.8cm,
+  box/.style={draw, rounded corners, align=center, font=\footnotesize, minimum height=0.95cm, text width=4.6cm},
+  data/.style={box, fill=black!6},
+  arrow/.style={-{Stealth}}]
+\node[data] (graph) {Đồ thị chuẩn và lớp phường\\đã đóng băng};
+\node[data, right=of graph] (spec) {Đặc tả câu hỏi: ô trống, điều kiện hợp lệ, hàm tính đáp án và bằng chứng};
+\node[box, below=of graph, xshift=2.7cm] (enumerate) {Liệt kê mọi ứng viên hợp lệ\\của từng đặc tả};
+\node[box, below=of enumerate] (sample) {Lấy mẫu có hạt giống cố định,\\theo hạn mức từng tầng};
+\node[data, right=of sample] (forms) {Năm mẫu câu tiếng Việt\\cho mỗi đặc tả};
+\node[box, below=of sample] (render) {Điền ô trống vào mẫu câu};
+\node[box, below=of render] (auto) {Kiểm tra tự động};
+\node[box, below=of auto] (independent) {Kiểm tra độc lập: tính lại đáp án,\\soát câu chữ};
+\node[data, below=of independent] (frozen) {Bộ câu hỏi đóng băng\\kèm mã kiểm SHA-256};
+\draw[arrow] (graph) -- (enumerate);
+\draw[arrow] (spec) -- (enumerate);
+\draw[arrow] (enumerate) -- (sample);
+\draw[arrow] (sample) -- (render);
+\draw[arrow] (forms) |- (render);
+\draw[arrow] (render) -- (auto);
+\draw[arrow] (auto) -- (independent);
+\draw[arrow] (independent) -- (frozen);
+\end{tikzpicture}
+\caption{Quy trình tạo bộ câu hỏi.}
+\label{fig:question-pipeline}
+\end{figure}
+
+Một \emph{đặc tả} gồm bốn phần: các ô trống (đường, phường, ngưỡng độ dài, lộ trình), điều kiện để một bộ giá trị là hợp lệ, hàm tính đáp án, và hàm tính bằng chứng. Với mỗi đặc tả, chương trình liệt kê \emph{toàn bộ} ứng viên hợp lệ trên đồ thị rồi mới lấy mẫu (Hình~\ref{fig:question-pipeline}). Cách làm này cho biết sức chứa thật của từng đặc tả và cho phép phân tầng theo đáp án.
+
+\paragraph{Lấy mẫu.} Mỗi đặc tả có hạn mức theo tầng để đáp án không lệch: câu hỏi có/không lấy một nửa ``có'', một nửa ``không''; câu hỏi liệt kê chia theo số phần tử của đáp án. Bộ sinh số ngẫu nhiên của mỗi đặc tả được suy ra từ một hạt giống chung và tên đặc tả. Trong cùng một dạng, mỗi con đường được giao cho một đặc tả để hạn chế một đường xuất hiện ở nhiều câu. Hai lần dựng cho kết quả giống nhau từng byte.
+
+\paragraph{Câu chữ.} Mỗi đặc tả có năm mẫu câu tiếng Việt viết sẵn (tổng cộng 250 mẫu), khác nhau về cách diễn đạt và giọng hỏi nhưng dùng chung các cụm từ cố định cho những khái niệm có định nghĩa (Bảng~\ref{tab:fixed-phrases}). Các mẫu câu do trợ lý Claude viết theo đặc tả và được đọc soát lại trên câu hỏi đã điền; việc học viên duyệt một mẫu 100 câu (20 câu mỗi dạng) là bước còn lại trước khi dùng bộ câu hỏi cho kết quả chính thức.
+
+\begin{table}[htbp]
+\centering
+\caption{Các cụm từ cố định trong câu hỏi và định nghĩa của chúng.}
+\label{tab:fixed-phrases}
+\small
+\begin{tabularx}{\textwidth}{@{}L{0.4\textwidth}Y@{}}
+\toprule
+Cụm từ cố định & Định nghĩa \\
+\midrule
+``nằm trọn trong phường P'' & Con đường không đi qua phường nào khác ngoài P \\
+``đi qua phường P'' & Có ít nhất 20 m tim đường trong P; đường chạy dọc ranh giới của P cũng tính \\
+``đường một chiều trên toàn tuyến'' & Mọi đoạn của con đường đều một chiều \\
+``giao với'' & Hai đường gặp nhau hoặc nối trực tiếp tại cùng một giao lộ (kể cả ngã ba) \\
+``tuân thủ đường một chiều và các biển cấm rẽ'' & Lộ trình hợp lệ cho ô tô trên đồ thị chuẩn \\
+``không tính hẻm và đường nội bộ'' & Chỉ xét các đường loại thông thường \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Đối tượng được hỏi}
+
+\begin{itemize}
+  \item \textbf{Đường được nêu tên:} đường loại thông thường, tên không trùng với đường khác, không bị loại khi rà soát, không phải cầu hay đường dẫn lên cầu. Có 236 đường như vậy, trong đó 19 đường một chiều trên toàn tuyến.
+  \item \textbf{Giao lộ được nêu tên} bằng hai đường (``giao lộ giữa đường A và đường B'') chỉ khi hai đường đó gặp nhau ở đúng một giao lộ.
+  \item \textbf{Phường được hỏi:} sáu phường ở Bảng~\ref{tab:askable-wards}.
+  \item \textbf{Phạm vi được nói rõ một lần trong lời nhắc trả lời:} mọi độ dài, số đếm và giao lộ chỉ tính trong khu vực bản đồ; phường là phường theo địa giới có hiệu lực từ ngày 1/7/2025.
+\end{itemize}
+
+\subsection{Các đặc tả và ví dụ}
+
+Bộ câu hỏi có 50 đặc tả: 10 đặc tả cho mỗi dạng L1, L2, L3; 9 đặc tả cho L4 và 11 đặc tả cho L5. Danh sách đầy đủ nằm ở Phụ lục~\ref{app:question-specifications}. Đáp án thuộc bảy kiểu: có/không, số, tên đường, tập tên đường, tên phường, chữ cái của phương án, và lộ trình (dãy tên đường kèm độ dài). Bảng~\ref{tab:question-examples} nêu một câu hỏi thật của mỗi dạng cùng đáp án và kích thước bằng chứng.
+
+\begin{table}[htbp]
+\centering
+\caption{Ví dụ câu hỏi của bộ v0.4, mỗi dạng một câu. Cột cuối là số cạnh bằng chứng.}
+\label{tab:question-examples}
+\small
+\begin{tabularx}{\textwidth}{@{}lYL{0.24\textwidth}r@{}}
+\toprule
+Dạng & Câu hỏi & Đáp án chuẩn & Cạnh \\
+\midrule
+L1 & Đường Lương Hữu Khánh thuộc phường nào? & Bến Thành (tên phường) & 4 \\
+L2 & Đường Đinh Công Tráng giao với những đường nào (không tính hẻm và đường nội bộ)? & \{Hai Bà Trưng, Thạch Thị Thanh\} (tập tên đường) & 10 \\
+L3 & Trên đường một chiều Phùng Khắc Khoan, đi đúng chiều từ giao lộ với đường Nguyễn Đình Chiểu, sau khi qua giao lộ đầu tiên thì xe gặp giao lộ với đường nào? Bỏ qua hẻm và đường nội bộ. & Điện Biên Phủ (tên đường) & 7 \\
+L4 & Tìm tuyến đường ngắn nhất cho ô tô, tuân thủ đường một chiều và các biển cấm rẽ, đi từ giao lộ đường Lê Lai và đường Nguyễn Trãi đến giao lộ đường Lý Tự Trọng và đường Đặng Trần Côn. Cho biết thứ tự các đường xe chạy trên và tổng chiều dài tuyến đường tính bằng mét. & Nguyễn Trãi, rồi Lý Tự Trọng; 718 m (lộ trình) & 10 \\
+L5 & Trong các đường nằm trọn trong phường Khánh Hội, có bao nhiêu đường dài hơn 300 mét? Không tính hẻm và đường nội bộ. & 4 (số đếm) & 213 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mỗi câu hỏi được lưu thành một bản ghi có cấu trúc: mã câu hỏi, dạng, đặc tả, mẫu câu, câu hỏi đã điền, giá trị các ô trống, đáp án, bằng chứng (danh sách nút và cạnh), và các đặc điểm phục vụ phân tích về sau (số bước, có phụ thuộc chiều lưu thông không, có dùng cấm rẽ không, có dùng phường không). Ví dụ, câu L2 ở Bảng~\ref{tab:question-examples} có bằng chứng gồm 10 cạnh: hai cạnh của đường Đinh Công Tráng và các cạnh của Hai Bà Trưng, Thạch Thị Thanh tại hai giao lộ ở hai đầu của nó.
+
+\subsection{Kiểm tra độ tin cậy}
+
+Độ tin cậy của bộ câu hỏi dựa trên bốn lớp kiểm tra.
+
+\begin{enumerate}
+  \item \textbf{Kiểm thử đơn vị trên bản đồ nhỏ dựng tay.} Chương trình tính đáp án của mọi đặc tả được kiểm thử trên các đồ thị nhỏ mà đáp án kiểm được bằng mắt (có hai phường, đường đôi, đường ranh giới, công trường, cầu, một lộ trình đổi vì cấm rẽ và một lộ trình đổi vì đường một chiều).
+  \item \textbf{Kiểm tra tự động ở mỗi lần dựng:} giá trị ô trống có mặt trong câu; bộ chấm chấp nhận đáp án chuẩn; bằng chứng khác rỗng và nằm trong đồ thị; mọi đường được nêu tên đều thuộc tập được phép hỏi; không trùng câu; không cặp điểm đầu--cuối nào của L4 dùng hai lần.
+  \item \textbf{Tính lại đáp án độc lập.} Hai chương trình kiểm tra do hai phiên làm việc riêng của trợ lý Claude viết, không được đọc mã sinh câu hỏi, tính lại đáp án của toàn bộ 500 câu. Trên bản dựng thử đầu, 499/500 câu khớp; câu không khớp phụ thuộc một quy ước đo chưa viết ra (vị trí của một giao lộ gồm hai nút cách nhau 48 m). Sau khi ghi quy ước thành văn và loại những ứng viên nhạy với quy ước này, 500/500 câu của bản cuối khớp. Thuật toán Dijkstra có xét cấm rẽ được viết lại độc lập và khớp với thư viện trên 110 lộ trình.
+  \item \textbf{Soát câu chữ.} Toàn bộ 500 câu đã điền được đọc lại, không kèm đáp án, đối chiếu với định nghĩa của đặc tả. Lượt soát tìm ra bốn lỗi có hệ thống và năm lỗi đơn lẻ, tất cả được sửa ở mức mẫu câu hoặc điều kiện hợp lệ, không sửa tay câu nào. Ví dụ: từ ``cắt'' loại mất các đường kết thúc ở ngã ba trong khi đáp án tính theo ``giao với''; ``đi qua phường'' chưa được định nghĩa cho đường chạy dọc ranh giới ở phần lớn mẫu câu.
+\end{enumerate}
+
+Bộ câu hỏi được đóng băng ngày 06/12/2026. Tệp kê khai đi kèm ghi hạt giống, phiên bản đồ thị và lớp phường cùng mã kiểm của chúng, và mã kiểm của tệp cấu hình và các tệp mẫu câu, nên bộ câu hỏi dựng lại được chính xác.
+
+\subsection{Giới hạn của bộ câu hỏi}
+
+\begin{itemize}
+  \item \textbf{Câu chữ do mô hình viết và mô hình soát.} Lượt duyệt của người chưa thực hiện ở thời điểm viết báo cáo.
+  \item \textbf{Ít đường một chiều.} Chỉ có 19 đường một chiều trên toàn tuyến được phép nêu tên, nên các câu L3 lặp lại trên cùng một số đường.
+  \item \textbf{Cấm rẽ đóng vai trò nhỏ.} Trong 100 câu L4 chỉ có 6 câu có đáp án thay đổi khi bỏ qua cấm rẽ; ngược lại, 80 câu có đáp án thay đổi khi bỏ qua chiều lưu thông.
+  \item \textbf{Loại bỏ lộ trình qua cấm rẽ theo giờ.} Khoảng 30\% cặp điểm của L4 bị loại để đáp án không phụ thuộc giờ trong ngày.
+  \item \textbf{Câu hỏi dùng đúng tên trong đồ thị.} Không có câu nào dùng tên viết tắt, tên cũ hay sai dấu, nên bộ câu hỏi chưa kiểm tra được khâu nhận diện tên đường.
+  \item \textbf{Toàn bộ 500 câu thuộc tập phát triển.} Việc chia tập thực hiện khi mở rộng bộ câu hỏi.
+\end{itemize}

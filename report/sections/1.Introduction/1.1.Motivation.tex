@@ -1,0 +1,32 @@
+\section{Động cơ nghiên cứu}
+\label{sec:motivation}
+
+\subsection{Bối cảnh}
+
+Sinh văn bản tăng cường truy xuất (Retrieval-Augmented Generation, RAG) bổ sung tri thức bên ngoài cho mô hình ngôn ngữ lớn (LLM) tại thời điểm trả lời~\cite{lewis2020rag}. Ở dạng chuẩn, tài liệu được chia thành đoạn, mã hóa thành véc-tơ, và các đoạn gần câu hỏi nhất được đưa vào đầu vào của LLM. Graph RAG mở rộng ý tưởng này bằng cách tổ chức tri thức thành đồ thị gồm thực thể và quan hệ, để việc truy xuất có thể đi theo liên kết giữa các thông tin~\cite{edge2024graphrag}. Các hệ thống tiêu biểu như LightRAG~\cite{guo2024lightrag} và HippoRAG~2~\cite{gutierrez2025hipporag2} dùng LLM để tự dựng đồ thị từ văn bản; các hướng khác lấy một phần của đồ thị có sẵn~\cite{he2024gretriever,li2025subgraphrag}, hoặc để LLM viết truy vấn trên cơ sở dữ liệu đồ thị~\cite{feng2025cypherbench}.
+
+Nhiều nguồn tri thức thực tế vốn đã là đồ thị: mạng lưới đường, đồ thị tri thức, mạng trích dẫn. Câu hỏi đặt ra là nên đưa đồ thị đó cho LLM dưới dạng nào.
+
+\subsection{Lý do chọn đề tài}
+
+Các kết quả đã công bố cho thấy việc đưa đồ thị vào có giúp LLM trả lời tốt hơn hay không phụ thuộc vào ít nhất ba yếu tố.
+
+\begin{itemize}
+  \item \textbf{Dạng câu hỏi.} Trên GraphRAG-Bench, RAG thông thường ngang hoặc hơn Graph RAG ở câu hỏi tra cứu, còn Graph RAG hơn ở câu hỏi suy luận phức tạp và tóm tắt~\cite{xiang2026graphragbench}. Ở nhiệm vụ hỏi đáp, Han và cộng sự có kết luận tương tự: RAG tốt hơn ở câu một bước và câu cần chi tiết, một số biến thể Graph RAG tốt hơn ở câu nhiều bước~\cite{han2025ragvsgraphrag}.
+  \item \textbf{Đồ thị lấy từ đâu và được đưa vào thế nào.} Chen và cộng sự so sánh chín cấu hình trên một cơ sở tri thức y sinh. Cấu hình đơn giản nhất, ghép các quan hệ trực tiếp vào văn bản mô tả thực thể, đạt kết quả cao nhất (Hit@1 0,6972); cấu hình chỉ dùng đồ thị đạt 0,1376; đồ thị do LLM tự trích từ văn bản còn thấp hơn RAG thông thường (0,5596 so với 0,6147)~\cite{chen2026isgraphragneeded}.
+  \item \textbf{Cách viết đồ thị thành văn bản.} Ngay cả khi đưa toàn bộ đồ thị vào đầu vào, riêng việc chọn đúng cách viết đồ thị thành chữ đã cải thiện kết quả từ 4,8\% đến 61,8\% tùy nhiệm vụ~\cite{fatemi2024talklikeagraph}.
+\end{itemize}
+
+Ba yếu tố này mới được khảo sát riêng rẽ. Mỗi nghiên cứu dùng một bộ dữ liệu riêng và chỉ so sánh vài cách, nên các kết quả không ghép lại được thành một câu trả lời chung cho câu hỏi: với một đồ thị cho trước và một dạng câu hỏi cho trước, nên đưa đồ thị cho LLM theo cách nào.
+
+Việc tìm nguyên nhân khi LLM trả lời sai cũng mới dừng ở mức tổng thể. Chen và cộng sự cho thấy khâu tìm thông tin và khâu dùng thông tin không đi cùng nhau: khi mở rộng truy xuất, tỉ lệ thông tin đúng có mặt trong đầu vào tăng từ 77,5\% lên 83,5\%, nhưng tỉ lệ LLM chọn đúng vẫn chỉ 45--48\%~\cite{chen2026isgraphragneeded}. Liu và cộng sự ghi nhận LLM dùng kém thông tin nằm giữa một đầu vào dài~\cite{liu2024lostinthemiddle}. Các phân tích này chưa được tách theo dạng câu hỏi và theo từng cách đưa đồ thị vào.
+
+\subsection{Vì sao chọn đồ thị mạng lưới đường}
+
+Mạng lưới đường đô thị phù hợp để làm thí nghiệm cho câu hỏi trên, vì ba lý do.
+
+\begin{enumerate}
+  \item \textbf{Có sẵn một đồ thị để làm mốc.} Thư viện OSMnx tải mạng đường từ OpenStreetMap thành đồ thị có hướng, kèm thuộc tính như tên đường, chiều dài, chiều lưu thông và cấp đường~\cite{boeing2017osmnx}. Đồ thị này vừa là nguồn tri thức, vừa là mốc để kiểm tra từng bước của hệ thống.
+  \item \textbf{Đáp án kiểm chứng được.} Đáp án của mọi câu hỏi tính được bằng chương trình: tra thuộc tính, duyệt các đường kề, tìm đường đi ngắn nhất~\cite{dijkstra1959note} hoặc đếm. MapQA đã sinh câu hỏi và đáp án từ OpenStreetMap theo cách này~\cite{li2025mapqa}.
+  \item \textbf{Bài toán có thật và còn khó.} Trên MapEval, bộ 700 câu trắc nghiệm về bản đồ ở 180 thành phố, không mô hình nào vượt 67\% độ chính xác và mọi mô hình kém con người hơn 20\%; các mô hình làm kém ở câu hỏi về khoảng cách, phương hướng và lộ trình~\cite{dihan2025mapeval}.
+\end{enumerate}

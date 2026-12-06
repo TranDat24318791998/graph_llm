@@ -1,0 +1,224 @@
+\section{Đồ thị chuẩn}
+\label{sec:reference-graph}
+
+\subsection{Vai trò và nguyên tắc}
+
+Đồ thị chuẩn là nguồn duy nhất của mọi đáp án, mọi bằng chứng và mọi cách biểu diễn. Nếu đồ thị sai thì đáp án sai, và mọi phép so sánh phía sau mất ý nghĩa. Vì vậy đồ thị được dựng theo năm nguyên tắc.
+
+\begin{enumerate}
+  \item \textbf{OpenStreetMap là chuẩn đối chiếu.} Hình học, chiều lưu thông, tên đường, số làn và cấp đường lấy nguyên từ OpenStreetMap và không được sửa. Khi dữ liệu có vẻ lệch thực tế, trường hợp đó được ghi lại và các câu hỏi tránh con đường đó.
+  \item \textbf{Cách hiểu phải khớp với cách người dân hiểu.} OpenStreetMap ghi các đoạn và các điểm; người hỏi thì nói về con đường và giao lộ. Các quy tắc chuyển từ mức này sang mức kia được viết ra, cài đặt một lần, và kiểm thử trên các trường hợp nhỏ dựng tay.
+  \item \textbf{Quy tắc trước, ngoại lệ sau.} Một ngoại lệ chỉ được dùng khi quy tắc không quyết định được, phải có lý do viết ra, và được đếm.
+  \item \textbf{Không gộp chỉ vì gần nhau.} Các nút chỉ được gộp dọc theo những cạnh nối ngắn; nếu gộp theo khoảng cách, một cây cầu vượt qua một con đường sẽ bị coi là giao lộ.
+  \item \textbf{Tìm đường trên cạnh gốc.} Giao lộ và con đường là các lớp đặt lên trên lớp cạnh. Đường đi ngắn nhất và việc kiểm tra tính hợp lệ luôn dùng từng cạnh có hướng của OpenStreetMap.
+\end{enumerate}
+
+Hình~\ref{fig:graph-build} tóm tắt các bước dựng đồ thị; các mục tiếp theo trình bày từng bước.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.55cm and 0.45cm,
+  box/.style={draw, rounded corners, align=center, font=\footnotesize, minimum height=0.95cm, text width=3.8cm},
+  data/.style={box, fill=black!6},
+  arrow/.style={-{Stealth}}]
+\node[data] (osm) {OpenStreetMap\\(24/11/2026)};
+\node[box, below=of osm] (snapshot) {Bản chụp mạng đường\\9.042 nút, 14.700 cạnh};
+\node[box, right=of snapshot] (restrictions) {Quy định cấm rẽ\\347 quan hệ};
+\node[box, left=of snapshot] (wards) {Ranh giới phường\\18 phường};
+\node[box, below=of snapshot] (simplify) {Giản lược có giữ ranh giới\\2.285 nút, 4.799 cạnh};
+\node[box, below=of simplify] (scc) {Thành phần liên thông mạnh lớn nhất: 2.169 nút, 4.651 cạnh};
+\node[box, below left=0.55cm and -1.6cm of scc] (streets) {Lớp con đường\\528 đường};
+\node[box, below right=0.55cm and -1.6cm of scc] (junctions) {Lớp giao lộ\\1.247 giao lộ};
+\node[box, below=1.9cm of scc] (review) {Phiếu rà soát\\291 đường, 644 giao lộ};
+\node[data, below=of review] (frozen) {Đồ thị chuẩn đóng băng\\{\scriptsize\texttt{hcmc\_district1\_v3\_p2}}};
+\node[box, left=of frozen] (wardlayer) {Lớp phường: gán cạnh và con đường vào phường};
+\node[box, right=of frozen] (banned) {Dãy cạnh bị cấm: 64 vô điều kiện, 220 theo giờ};
+\draw[arrow] (osm) -- (snapshot);
+\draw[arrow] (osm) -| (restrictions);
+\draw[arrow] (osm) -| (wards);
+\draw[arrow] (snapshot) -- (simplify);
+\draw[arrow] (restrictions) |- (simplify);
+\draw[arrow] (simplify) -- (scc);
+\draw[arrow] (scc) -- (streets);
+\draw[arrow] (scc) -- (junctions);
+\draw[arrow] (streets) -- (review);
+\draw[arrow] (junctions) -- (review);
+\draw[arrow] (review) -- (frozen);
+\draw[arrow] (restrictions) -- (banned);
+\draw[arrow] (banned) -- (frozen);
+\draw[arrow] (wards) -- (wardlayer);
+\draw[arrow] (frozen) -- (wardlayer);
+\end{tikzpicture}
+\caption{Các bước dựng đồ thị chuẩn và số lượng phần tử sau mỗi bước.}
+\label{fig:graph-build}
+\end{figure}
+
+\subsection{Nguồn dữ liệu và phạm vi}
+
+Mạng đường được tải bằng OSMnx 2.1.2~\cite{boeing2017osmnx} với loại mạng ``drive'' (mọi đường ô tô đi được) trong một hình chữ nhật cố định: kinh độ 106,680 đến 106,713 và vĩ độ 10,755 đến 10,797. Vùng này rộng khoảng 3,6 km theo chiều đông--tây và 4,7 km theo chiều bắc--nam, gồm Quận 1 cũ và một phần các quận lân cận (Hình~\ref{fig:study-area}). Dữ liệu được tải ngày 24/11/2026, không giản lược, gồm 9.042 nút và 14.700 cạnh có hướng.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{study_area.pdf}
+\caption[Vùng nghiên cứu và đồ thị chuẩn.]{Vùng nghiên cứu và đồ thị chuẩn (2.169 nút, 4.651 cạnh có hướng). Đoạn một chiều được vẽ bằng nét đậm, đoạn hai chiều bằng nét mảnh. Đoạn một chiều gồm cả hai bên của đường đôi có dải phân cách, vì OpenStreetMap vẽ mỗi bên thành một tuyến một chiều. Tên phường được ghi cho sáu phường dùng trong câu hỏi.}
+\label{fig:study-area}
+\end{figure}
+
+Bản tải về được gọi là một \emph{bản chụp} và được đóng băng: tệp được lưu cùng mã kiểm SHA-256, chương trình từ chối ghi đè, và mỗi lần đọc đều kiểm tra lại mã kiểm. OpenStreetMap thay đổi hằng ngày, nên muốn có dữ liệu mới thì phải tạo một bản chụp với mã định danh mới. Các quy định cấm rẽ không có trong đồ thị của OSMnx; chúng được tải riêng qua Overpass cho cùng hình chữ nhật, cùng ngày, và cũng được đóng băng. Có 347 quan hệ cấm rẽ.
+
+\subsection{Giản lược đồ thị}
+
+Dữ liệu thô có rất nhiều nút chỉ để mô tả đường cong. Giản lược là nối các cạnh liên tiếp qua những nút như vậy thành một cạnh. Cách giản lược mặc định của OSMnx nối cả những đoạn khác tên: trên một bản chụp thử, có 45 tổ hợp tên bị nối vào chung một cạnh, ví dụ một cây cầu bị nối vào con đường dẫn lên nó; khi đó chiều dài và danh sách đường giao của 56 con đường bị sai.
+
+Vì vậy đề tài tự giản lược từ dữ liệu chưa giản lược. Một nút được giữ lại khi các cạnh tại đó khác nhau về một trong các thuộc tính: tên, cấp đường, chiều lưu thông, loại nút giao, cầu, hầm, số làn, tốc độ tối đa, quyền đi lại; hoặc khi nút đó thuộc một quy định cấm rẽ. Kết quả còn 2.285 nút và 4.799 cạnh, không còn cạnh nào mang nhiều tên.
+
+Sau đó đồ thị được thu về thành phần liên thông mạnh lớn nhất, tức phần mà từ nút nào cũng đi được đến mọi nút khác theo đúng chiều. Bước này bỏ 116 nút và 148 cạnh, phần lớn là các đoạn bị cắt ở mép hình chữ nhật. Đồ thị cuối cùng có \textbf{2.169 nút và 4.651 cạnh có hướng, tổng chiều dài cạnh 350,4 km}. Không cạnh nào được thêm hay sửa.
+
+\subsection{Lớp con đường}
+
+Một \emph{con đường} là tập các cạnh cùng tên tạo thành một tuyến. Các quy tắc:
+
+\begin{itemize}
+  \item \textbf{So tên.} Hai cách viết được coi là cùng tên khi giống nhau sau khi chuẩn hóa: đưa về một dạng Unicode, sửa ký tự nhìn giống nhau, gộp khoảng trắng, viết thường, và bỏ chữ ``Đường'' ở đầu. Dạng bỏ dấu chỉ dùng để tra cứu, không bao giờ dùng để gộp tên, vì bỏ dấu sẽ gộp nhầm những tên khác nhau.
+  \item \textbf{Gộp các mảnh cùng tên.} Các mảnh cùng tên là một con đường nếu cách nhau không quá 200 m đi theo mạng đường. Tên nào còn nằm ở nhiều mảnh xa hơn thì phải có một quyết định viết tay kèm lý do, nếu không chương trình dừng. Có 20 quyết định như vậy: 10 trường hợp gộp và 10 trường hợp tách (hai con đường khác nhau trùng tên, ví dụ hai đường Cô Bắc cách nhau khoảng 4,5 km).
+  \item \textbf{Phân loại.} Mỗi con đường thuộc một trong ba loại: đường thường, hẻm, hoặc đường nội bộ khu dân cư.
+  \item \textbf{Địa danh không phải con đường.} Tên bắt đầu bằng ``Công trường'', ``Quảng trường'', ``Vòng xoay'', ``Ngã ba'' đến ``Ngã bảy'' là tên của một giao lộ. Có 8 địa danh như vậy.
+\end{itemize}
+
+Kết quả có 528 con đường: 299 đường thường (kể cả 8 địa danh), 212 hẻm và 17 đường nội bộ. Ngoài ra có 660 cạnh không tên, chủ yếu là làn rẽ và đoạn nối trong giao lộ.
+
+\paragraph{Chiều lưu thông của một con đường.} OpenStreetMap vẽ một đường đôi có dải phân cách thành hai tuyến một chiều song song. Nếu chỉ nhìn từng cạnh thì đường Nguyễn Huệ hay Lê Lợi sẽ bị coi là ``một chiều'', trái với cách hiểu thông thường. Vì vậy mỗi cạnh của một con đường được xếp vào một trong ba nhóm: \emph{hai chiều} (có cạnh ngược lại của cùng con đường giữa hai nút đó); \emph{một bên của đường đôi} (cạnh một chiều, và trong vòng 40 m tính từ điểm giữa có một cạnh một chiều khác của cùng con đường chạy theo hướng ngược lại); \emph{một chiều} (các trường hợp còn lại). Từ đó mỗi con đường có một trong bốn trạng thái ở Bảng~\ref{tab:direction-status}.
+
+\begin{table}[htbp]
+\centering
+\caption{Trạng thái chiều lưu thông của 291 đường thường (không kể 8 địa danh).}
+\label{tab:direction-status}
+\begin{tabularx}{\textwidth}{@{}L{0.3\textwidth}Yr@{}}
+\toprule
+Trạng thái & Nghĩa & Số đường \\
+\midrule
+Hai chiều & Mọi cạnh là hai chiều & 181 \\
+Hai chiều, có đoạn là đường đôi & Mọi cạnh là hai chiều hoặc một bên của đường đôi & 38 \\
+Một chiều & Mọi cạnh một chiều, cùng một hướng suốt tuyến & 24 \\
+Hỗn hợp & Các trường hợp khác, ví dụ có đoạn một chiều và đoạn hai chiều & 48 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Câu hỏi về chiều lưu thông không hỏi các đường ``hỗn hợp'', vì câu trả lời một chiều hay hai chiều không rõ ràng với chúng. \textbf{Chiều dài của một con đường} được tính theo tim đường: cạnh hai chiều và cạnh thuộc đường đôi tính một nửa (vì mỗi đoạn được vẽ bằng hai cạnh), cạnh một chiều tính đủ. Tổng chiều dài tim đường của các đường thường là 161,9 km.
+
+\subsection{Lớp giao lộ}
+
+Một giao lộ thật thường là nhiều nút trong dữ liệu: vòng xoay là một vòng nhiều nút, chỗ một đường cắt đường đôi là hai nút, làn rẽ phải tạo thêm nút ở các góc. Nếu coi hai đường ``giao nhau'' chỉ khi chung một nút thì sẽ bỏ sót; ví dụ Phạm Ngọc Thạch và Lê Duẩn cùng đổ vào một vòng xoay nhưng chạm vòng ở hai nút khác nhau.
+
+Một \emph{giao lộ} là một nhóm nút được nối với nhau bằng các \emph{cạnh trong giao lộ}, gồm: cạnh của vòng xoay và cạnh mang tên địa danh; cạnh nối không tên dài không quá 80 m (làn rẽ, đoạn nối); đoạn ngắn của đường cắt ngang nằm giữa hai bên của một đường đôi, dài không quá 40 m; cạnh có tên dài không quá 12 m nằm giữa hai nút giao. Mọi nút giao khác tự nó là một giao lộ. Hình~\ref{fig:junction-example} minh họa một giao lộ gồm nhiều nút.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.5\textwidth]{junction_example.pdf}
+\caption[Ví dụ về lớp giao lộ: Công trường Quách Thị Trang.]{Ví dụ về lớp giao lộ: Công trường Quách Thị Trang (trước chợ Bến Thành) là 16 nút trong dữ liệu, trải rộng 186 m, được gộp thành một giao lộ nơi tám con đường gặp nhau (Hàm Nghi, Huỳnh Thúc Kháng, Lê Lai, Lê Lợi, Phan Bội Châu, Phan Chu Trinh, Phó Đức Chính, Trần Hưng Đạo).}
+\label{fig:junction-example}
+\end{figure}
+
+\textbf{Hai con đường giao nhau khi chúng cùng đến một giao lộ.} Định nghĩa này được dùng thống nhất cho câu hỏi, cho văn bản mô tả và cho việc tính đáp án. Kết quả có 1.247 giao lộ: 981 giao lộ một nút, 134 giao lộ có đoạn nối, 88 chỗ cắt đường đôi, 32 giao lộ gồm các nút sát nhau, và 12 vòng xoay hoặc địa danh.
+
+\subsection{Quy định cấm rẽ}
+
+Trong 347 quan hệ cấm rẽ, 341 quan hệ áp dụng cho ô tô. Câu hỏi lộ trình hỏi về ô tô nên không thể bỏ qua chúng: trên một bộ 50 câu hỏi lộ trình thử nghiệm, 4 đáp án (8\%) tính không xét cấm rẽ đã vi phạm một quy định cấm rẽ vô điều kiện. Mỗi quy định được chuyển thành một \emph{dãy cạnh bị cấm} trên đồ thị: cạnh đi vào, các cạnh dọc theo đoạn trung gian nếu có, và cạnh đi ra (Bảng~\ref{tab:turn-restrictions}).
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả chuyển 341 quy định cấm rẽ áp dụng cho ô tô thành dãy cạnh bị cấm.}
+\label{tab:turn-restrictions}
+\begin{tabularx}{0.92\textwidth}{@{}Yr@{}}
+\toprule
+Nhóm & Số quy định \\
+\midrule
+Vô điều kiện, chuyển được thành dãy cạnh bị cấm & 64 \\
+Chỉ áp dụng theo giờ, chuyển được & 220 \\
+Lối rẽ vốn đã không thể đi trên đồ thị (ví dụ rẽ ngược chiều đường một chiều) & 21 \\
+Nằm ngoài đồ thị (đường không thuộc mạng ô tô của vùng) & 36 \\
+Không chuyển được & 0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Các quy định vô điều kiện được áp dụng khi tìm đường bằng thuật toán Dijkstra trên các trạng thái có ghi những cạnh vừa đi qua (Mục~\ref{sec:road-graph}). Các quy định theo giờ không được áp dụng, vì câu hỏi không nêu giờ; thay vào đó, câu hỏi lộ trình nào có đáp án đi qua một quy định theo giờ thì bị loại.
+
+\subsection{Ranh giới phường}
+
+Câu hỏi dạng L5 tổng hợp trên một khu vực có tên, nên đồ thị cần biết mỗi con đường thuộc phường nào. Thông tin này được thêm thành một lớp riêng đặt cạnh đồ thị; đồ thị đã đóng băng không bị dựng lại.
+
+\paragraph{Nguồn.} Ranh giới phường lấy từ OpenStreetMap, là các quan hệ ranh giới hành chính mang tên phường sau đợt sắp xếp đơn vị hành chính năm 2025. Có 18 phường chạm vào hình chữ nhật; chúng phủ kín vùng, không chồng lấn và không có khe hở. Ranh giới được truy vấn theo trạng thái dữ liệu tại đúng thời điểm tải bản chụp mạng đường, nên ranh giới và mạng đường mô tả cùng một trạng thái của OpenStreetMap.
+
+\paragraph{Khó khăn chính: ranh giới phường thường chạy dọc theo một con đường.} Ví dụ đường Trần Hưng Đạo là ranh giới giữa phường Bến Thành và phường Cầu Ông Lãnh. Nét vẽ ranh giới và nét vẽ tim đường là hai nét riêng, cách nhau một hai mét, nên nếu gán theo vị trí thì con đường rơi vào một trong hai phường một cách ngẫu nhiên. Có 24 đường thường ở trong tình huống này.
+
+\paragraph{Quy tắc gán.} Hình học được tính bằng mét (hệ tọa độ UTM múi 48N).
+\begin{enumerate}
+  \item Cạnh có ít nhất 80\% chiều dài nằm trong phạm vi 3 m quanh đường ranh giới chung của hai phường là \emph{cạnh ranh giới} và thuộc cả hai phường.
+  \item Các cạnh khác thuộc mọi phường chứa ít nhất 20 m của nó; cạnh ngắn hơn thuộc phường chứa điểm giữa của nó.
+  \item Hai bên của một đoạn đường đôi luôn nhận cùng tập phường.
+  \item Một con đường \emph{đi qua} phường P nếu phần của nó thuộc P dài ít nhất 20 m theo tim đường; \emph{nằm trọn trong} P nếu P là phường duy nhất nó đi qua; \emph{là ranh giới} giữa P và Q nếu nó có cạnh ranh giới của cặp phường đó.
+\end{enumerate}
+
+Trong 4.651 cạnh, 4.326 cạnh thuộc một phường theo vị trí, 217 cạnh là cạnh ranh giới, 29 cạnh thuộc nhiều phường theo chiều dài và 79 cạnh ngắn được gán theo điểm giữa. Trong 291 đường thường, 74 đường đi qua nhiều hơn một phường. Đổi ngưỡng 3 m thành 2 m làm 4 đường thường đổi tập phường; đổi thành 5 m làm 3 đường đổi.
+
+\paragraph{Phường được dùng trong câu hỏi.} Hình chữ nhật cắt ngang nhiều phường. Nếu hỏi ``phường P có bao nhiêu đường một chiều'' với một phường chỉ có một phần nằm trong bản đồ, đáp án sẽ chỉ đúng cho phần đó. Vì vậy câu hỏi chỉ nêu tên những phường có ít nhất 90\% chiều dài đường nằm trong hình chữ nhật (Bảng~\ref{tab:askable-wards}).
+
+\begin{table}[htbp]
+\centering
+\caption{Sáu phường được dùng trong câu hỏi.}
+\label{tab:askable-wards}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Phường & Phần chiều dài đường & Đường thường & Đường thường \\
+ & nằm trong bản đồ & đi qua & nằm trọn trong \\
+\midrule
+Bến Thành & 100\% & 53 & 31 \\
+Tân Định & 100\% & 46 & 29 \\
+Xuân Hòa & 100\% & 34 & 13 \\
+Sài Gòn & 100\% & 52 & 28 \\
+Cầu Ông Lãnh & 97\% & 21 & 9 \\
+Khánh Hội & 94\% & 42 & 30 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Rà soát bằng phiếu và cờ cảnh báo}
+
+Mỗi đường thường và mỗi giao lộ có ít nhất hai đường thường gặp nhau được lập một \emph{phiếu rà soát}. Phiếu ghi các dữ kiện đã tính (trạng thái chiều, chiều dài theo từng nhóm cạnh, các giao lộ, các đường giao) và các \emph{cờ cảnh báo} do chương trình tự đặt khi dữ kiện có dấu hiệu bất thường, ví dụ: đường thường bị cụt ở giữa vùng, đường đôi có hai bên dài lệch nhau nhiều, giao lộ rộng hơn 80 m, đường có nhiều mảnh. Bảng~\ref{tab:review-card} là một phiếu có cờ.
+
+\begin{table}[htbp]
+\centering
+\caption{Ví dụ một phiếu rà soát có cờ cảnh báo (đường Bùi Thị Xuân).}
+\label{tab:review-card}
+\small
+\begin{tabularx}{\textwidth}{@{}L{0.22\textwidth}Y@{}}
+\toprule
+Mục & Nội dung \\
+\midrule
+Con đường & Bùi Thị Xuân (mã \code{bui-thi-xuan}) \\
+Chiều lưu thông & Hai chiều, có đoạn là đường đôi \\
+Chiều dài tim đường & 767 m (đoạn hai chiều 700 m, đoạn đường đôi 67 m, đoạn một chiều 0 m) \\
+Các đường giao & Cống Quỳnh, Lê Thị Riêng, Lương Hữu Khánh, Nam Quốc Cang, Tôn Thất Tùng \\
+Cờ cảnh báo & \code{S-INNER-DEAD-END}: đường bị cụt tại một nút nằm bên trong vùng nghiên cứu \\
+Kết quả rà soát & \emph{Loại khỏi câu hỏi.} Trên bản đồ nền và ảnh vệ tinh, Bùi Thị Xuân nối vào Cách Mạng Tháng Tám; trong dữ liệu, chiều đi tương ứng của Cách Mạng Tháng Tám bị thiếu nên con đường kết thúc cách đó khoảng 20 m mà không nối vào. Con đường vẫn nằm trong đồ thị để tìm đường \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Có 291 phiếu đường và 644 phiếu giao lộ. Trong Thực tập 2, việc rà soát do trợ lý Claude thực hiện, chưa phải do người: mỗi phiếu được đối chiếu với dữ liệu OpenStreetMap; riêng 118 phiếu có cờ về hình học và 17 phiếu giao lộ sinh ra từ quy tắc nhập giao lộ được xem thêm trên bản đồ nền và ảnh vệ tinh. Kết quả: 914 phiếu được chấp nhận, mỗi cờ có lý do ghi kèm; 21 con đường bị loại khỏi câu hỏi vì dữ liệu OpenStreetMap thiếu hoặc không rõ. Những vấn đề tìm thấy khi rà soát được sửa bằng cách đổi quy tắc chứ không sửa từng trường hợp, trừ một ngoại lệ có ghi lý do (Công trường Lam Sơn được xử lý như một con đường, vì trên thực tế đó là một đoạn đường dài khoảng 200 m).
+
+Sau khi rà soát, đồ thị được đóng băng với mã \graphid, kèm mã kiểm của từng tệp. Đồ thị được lưu thành một tệp GraphML (lớp cạnh) và hai tệp JSON (lớp con đường và lớp giao lộ).
+
+\subsection{Giới hạn của đồ thị chuẩn}
+
+\begin{itemize}
+  \item \textbf{Phạm vi nhỏ.} Đồ thị chỉ phủ một vùng khoảng 17 km².
+  \item \textbf{Đúng theo OpenStreetMap, chưa đối chiếu với thực tế.} Việc đối chiếu một mẫu đoạn đường với nguồn độc lập chưa làm.
+  \item \textbf{Chưa có người rà soát độc lập.} Bước kiểm tra của học viên trên các phiếu có cờ và một mẫu ngẫu nhiên các phiếu không có cờ chưa thực hiện.
+  \item \textbf{Cấm rẽ theo giờ không được mô hình hóa}, chỉ dùng để loại câu hỏi.
+  \item \textbf{Các ngưỡng khoảng cách} (200 m, 80 m, 40 m, 12 m) được chọn và kiểm tra trên vùng này; chưa biết chúng có phù hợp với vùng khác hay không.
+  \item \textbf{Mép vùng.} Con đường chạy ra ngoài hình chữ nhật bị cắt, nên chiều dài và danh sách đường giao của nó chỉ tính phần nằm trong vùng.
+\end{itemize}

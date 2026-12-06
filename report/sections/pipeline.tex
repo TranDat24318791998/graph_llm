@@ -1,0 +1,27 @@
+% Overview diagram of the study pipeline, included from Section 4.1.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.8cm and 0.9cm,
+  box/.style={draw, rounded corners, align=center, font=\small, minimum height=1.05cm, text width=3.3cm},
+  data/.style={box, fill=black!6},
+  arrow/.style={-{Stealth}}]
+\node[data] (osm) {OpenStreetMap};
+\node[box, right=of osm] (graph) {Đồ thị chuẩn\\và lớp phường};
+\node[box, right=of graph] (questions) {Bộ câu hỏi: đáp án và bằng chứng tính bằng chương trình};
+\node[box, below=of graph] (representations) {Các cách biểu diễn\\(tạo ngữ cảnh)};
+\node[box, below=of questions] (llm) {LLM trả lời\\(lời nhắc chung)};
+\node[box, below=of llm] (scoring) {Chấm điểm và\\phân loại lỗi};
+\node[data, below=of representations] (results) {Bảng kết quả theo cách biểu diễn và dạng câu hỏi};
+\draw[arrow] (osm) -- (graph);
+\draw[arrow] (graph) -- (questions);
+\draw[arrow] (graph) -- (representations);
+\draw[arrow] (representations) -- (llm);
+\draw[arrow] (questions) -- (llm);
+\draw[arrow] (llm) -- (scoring);
+\draw[arrow] (scoring) -- (results);
+\draw[arrow, dashed] (questions.east) -- ++(0.5,0) |- (scoring.east);
+\end{tikzpicture}
+\caption[Tổng quan quy trình thử nghiệm.]{Tổng quan quy trình thử nghiệm. Đường nét đứt: đáp án chuẩn và bằng chứng của câu hỏi được dùng khi chấm.}
+\label{fig:pipeline}
+\end{figure}

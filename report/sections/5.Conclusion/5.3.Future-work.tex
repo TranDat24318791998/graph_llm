@@ -1,0 +1,32 @@
+\section{Kế hoạch phát triển để hoàn thành luận văn}
+\label{sec:future-work}
+
+Các phần sẽ phát triển được xác định từ thiết kế của luận văn và từ các hạn chế, phát hiện của Thực tập 2. Bảng~\ref{tab:thesis-plan} liệt kê từng phần, căn cứ và câu hỏi nghiên cứu tương ứng.
+
+\begingroup
+\small
+\begin{longtable}{@{}rL{0.34\textwidth}L{0.38\textwidth}L{0.14\textwidth}@{}}
+\caption{Các phần sẽ phát triển để hoàn thành luận văn.}\label{tab:thesis-plan}\\
+\toprule
+\# & Phần việc & Căn cứ từ Thực tập 2 & Phục vụ \\
+\midrule
+\endfirsthead
+\toprule
+\# & Phần việc & Căn cứ từ Thực tập 2 & Phục vụ \\
+\midrule
+\endhead
+1 & Hoàn tất các bước kiểm tra của người: duyệt 100 câu hỏi, kiểm tra mẫu phiếu rà soát đồ thị, đối chiếu một mẫu đoạn đường với thực địa & Câu chữ và phiếu rà soát mới do mô hình thực hiện & Mọi RQ \\
+2 & Chạy lại vòng thử nghiệm với các mô hình dự kiến (Qwen2.5-7B, Qwen2.5-14B) và chọn 2--3 LLM cho thí nghiệm chính & Vòng này dùng mô hình thay thế; kết quả với ngữ cảnh lý tưởng phụ thuộc mô hình & RQ1, RQ2 \\
+3 & Viết phương pháp luận và không gian thiết kế khai báo trước; định nghĩa ``cùng tri thức'' theo tập dữ kiện và dựng cặp ngữ cảnh văn bản--đồ thị chứa cùng dữ kiện (dòng tổng hợp mức con đường, nhãn đường đôi); khảo sát cùng số cấu hình cho mỗi cách biểu diễn trên tập phát triển, gồm truy xuất theo từ khóa và truy xuất lai, văn bản kèm quan hệ trực tiếp, ngân sách tính theo token; báo cáo độ nhạy và độ lặp lại & Mỗi cách mới chạy một cấu hình; văn bản và danh sách cạnh chưa chứa cùng dữ kiện; ngân sách ngữ cảnh và cách viết đồ thị ảnh hưởng rõ đến kết quả & RQ1 \\
+4 & Mở rộng bộ câu hỏi (khoảng 400 câu mỗi dạng), chia tập phát triển và tập kiểm tra theo đặc tả, thêm câu hỏi dùng tên viết tắt, tên cũ, sai dấu và câu do người viết; giữ riêng một số đặc tả chưa dùng khi thiết kế ngữ cảnh; phân tích thống kê có tính đến nhóm câu hỏi cùng đường, cùng phường & 500 câu đều là tập phát triển; khâu liên kết thực thể chưa đo được; câu hỏi không độc lập; bộ văn bản được thiết kế sau khi biết đặc tả & RQ1, RQ2 \\
+5 & Cài đặt M4: LLM gọi các hàm tính toán trên đồ thị chuẩn (đường đi ngắn nhất, các đường kề, đếm và lọc theo phường), so với nhánh đối chứng cho mô hình suy luận từng bước trước khi trả lời & Với ngữ cảnh lý tưởng và trả lời một lượt, mô hình chỉ đạt 56--68\%, sai nhiều ở đếm, cộng và lần nhiều bước; L4 và L5 chưa cách nào giải được & RQ1, RQ4 \\
+6 & Hoàn thiện thí nghiệm bóc tách: A1 với nhiều cách viết bằng chứng; A2 theo từng sự kiện cần thiết của câu hỏi, tách chiều bị mất do cấu trúc lưu trữ khỏi chiều bị trích sai; A3 đổi riêng cách viết và cách chọn; đo bằng chứng theo dữ kiện thay cho theo cạnh; chấm cả chiều dài của lộ trình và xử lý tên địa danh & 115 câu của M1 đúng dù thiếu bằng chứng theo cạnh; bản đầu của A2 cho thấy mất khoảng một nửa tri thức có hướng; ngữ cảnh lý tưởng tối thiểu có thể loại mất phương án gây nhiễu & RQ2, RQ3 \\
+7 & Xây dựng phương pháp chọn cách biểu diễn theo từng câu hỏi, so với bốn mốc: cách đơn lẻ tốt nhất, chọn theo dạng câu hỏi, bộ phân loại độ phức tạp, và lựa chọn lý tưởng & Văn bản và đồ thị thuận lợi cho những thao tác khác nhau; chi phí giữa các cách chênh lệch lớn & RQ4 \\
+8 & Mở rộng đồ thị sang nhiều khu vực và đo ảnh hưởng của kích thước đồ thị & Đồ thị hiện chỉ phủ một vùng 17 km² & RQ1 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\paragraph{Điều kiện để hướng chọn theo câu hỏi có ý nghĩa.} Chọn theo câu hỏi chỉ có giá trị khi còn chỗ để cải thiện so với cách chọn đơn giản nhất. Trước khi xây phương pháp, luận văn sẽ đo trên tập phát triển \emph{khoảng cải thiện còn lại}: hiệu giữa lựa chọn lý tưởng (luôn chọn cách rẻ nhất trả lời đúng) và mốc tốt hơn trong hai mốc cách đơn lẻ tốt nhất và chọn theo dạng câu hỏi. Nếu khoảng này nhỏ, ví dụ khi M4 vừa chính xác nhất vừa rẻ nhất ở mọi dạng, luận văn chuyển RQ4 sang hướng dự phòng: cải thiện việc LLM dựng đồ thị bằng cách trích theo khuôn định sẵn có chiều và thêm bước kiểm tra chiều của quan hệ. Kết quả ở Bảng~\ref{tab:a2} là căn cứ ban đầu cho hướng dự phòng này.
+
+\paragraph{Trình tự thực hiện.} Các phần việc được thực hiện theo thứ tự phụ thuộc: phần 1--2 trước (để có nền tin cậy và mô hình chính thức); phần 3--5 tiếp theo (cấu hình, bộ câu hỏi đầy đủ, M4), kết thúc bằng thời điểm chốt cấu hình, mô hình, độ đo và hướng cho RQ4; sau đó là thí nghiệm chính trên tập kiểm tra cùng các thí nghiệm bóc tách (phần 6), phương pháp đề xuất (phần 7), và cuối cùng là viết luận văn. Phần 8 được thực hiện song song với phần 4 vì bộ câu hỏi phụ thuộc vào đồ thị. Tập kiểm tra chỉ được dùng một lần, cho kết quả báo cáo trong luận văn.

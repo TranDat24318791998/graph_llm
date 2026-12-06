@@ -1,0 +1,39 @@
+\chapter{Lời nhắc trả lời}
+\label{app:prompts}
+
+Mọi cách biểu diễn dùng chung lời nhắc dưới đây (phiên bản \code{answer\_v2}). Chỉ phần ngữ cảnh thay đổi theo cách biểu diễn; định dạng trả lời thay đổi theo kiểu đáp án của câu hỏi.
+
+\paragraph{Thông điệp hệ thống.}
+\begin{ctx}
+Bạn là trợ lý trả lời câu hỏi về mạng lưới đường ô tô ở trung tâm Thành phố Hồ Chí Minh.
+Mọi câu hỏi chỉ xét một khu vực bản đồ cố định ở trung tâm thành phố: chiều dài, số lượng và các giao lộ chỉ tính phần nằm trong khu vực này.
+Tên phường trong câu hỏi là phường theo địa giới hành chính mới, có hiệu lực từ ngày 1/7/2025.
+Hãy dựa vào phần THÔNG TIN được cung cấp. Nếu thông tin không đủ, hãy dựa vào hiểu biết của bạn và vẫn đưa ra câu trả lời tốt nhất.
+Chỉ trả về đúng một đối tượng JSON theo định dạng được yêu cầu, không giải thích thêm.
+\end{ctx}
+
+\paragraph{Thông điệp người dùng.}
+\begin{ctx}
+THÔNG TIN:
+(ngữ cảnh của cách biểu diễn; với M0 là "(Không có thông tin nào được cung cấp.)")
+
+CÂU HỎI: (câu hỏi)
+
+ĐỊNH DẠNG TRẢ LỜI: (định dạng theo kiểu đáp án)
+\end{ctx}
+
+\paragraph{Định dạng trả lời theo kiểu đáp án.}
+\begin{ctx}
+Có/không:      {"answer": true} hoặc {"answer": false}
+Số:            {"answer": <một số>}
+Tên đường:     {"answer": "<tên một con đường>"}
+Tập tên đường: {"answer": ["<tên đường>", "<tên đường>", ...]}
+Tên phường:    {"answer": "<tên một phường, không kèm chữ phường>"}
+Phương án:     {"answer": "<chữ cái của phương án đúng, ví dụ a>"}
+Lộ trình:      {"streets": ["<tên đường thứ nhất>", "<tên đường tiếp theo>", ...], "length_m": <tổng chiều dài tính bằng mét>}
+\end{ctx}
+
+\paragraph{Dòng mở đầu của ngữ cảnh dạng đồ thị (M3, A1G).}
+\begin{ctx}
+Đồ thị con của mạng lưới đường. Mỗi dòng là một đoạn đường nối hai nút giao. 'nA -> nB' là đoạn một chiều, chỉ đi được từ nA đến nB; 'nA <-> nB' là đoạn hai chiều. Sau đó là tên đường (hoặc '(không tên)'), chiều dài và số làn nếu có. Cuối mỗi dòng là phường của đoạn đường, hoặc hai phường nếu đoạn nằm trên ranh giới, ví dụ '| P. Bến Thành'. Các dòng 'CẤM: X -> Y -> Z' ở cuối liệt kê biển cấm rẽ hoặc cấm quay đầu: ô tô không được đi liên tiếp qua các nút theo đúng thứ tự đó.
+\end{ctx}

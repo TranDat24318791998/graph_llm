@@ -1,0 +1,38 @@
+\section{Thảo luận}
+\label{sec:discussion}
+
+Các nhận định dưới đây là sơ bộ, rút từ một vòng chạy với một mô hình thay thế và một cấu hình cho mỗi cách. Chúng định hướng cho phần tiếp theo của luận văn chứ chưa phải kết quả của luận văn.
+
+\subsection{RQ1: cách biểu diễn nào phù hợp với dạng câu hỏi nào}
+
+\begin{itemize}
+  \item Với câu hỏi thuộc tính (L1), văn bản mô tả gần như đủ: M1, M2, M3T và A1T đều đạt 95--99\%.
+  \item Với câu hỏi quan hệ kề nhau và suy luận theo chiều (L2, L3), ba cách dùng văn bản đạt 53--69\%, còn đồ thị con viết thành danh sách cạnh chỉ đạt 27--39\%. Điều này ngược với giả thuyết ban đầu rằng đưa thẳng đồ thị con sẽ tốt hơn. Tuy nhiên vòng này chưa cho phép kết luận ``văn bản tốt hơn đồ thị'' như một nhận định về cách biểu diễn: hai loại ngữ cảnh không chứa cùng tập dữ kiện (Mục~\ref{sec:knowledge-asymmetry}), và chỉ cặp M1--M3T, nơi kết quả ngang nhau, thay đổi đúng một yếu tố.
+  \item Văn bản và danh sách cạnh, như được cài đặt trong vòng này, thuận lợi cho những thao tác khác nhau. Văn bản nói thẳng các dữ kiện đã tổng hợp ở mức con đường (một chiều trên toàn tuyến, tổng chiều dài, danh sách đường giao); danh sách cạnh buộc mô hình tự tổng hợp các dữ kiện đó từ nhiều dòng. Lợi thế của từng cách biểu diễn vì vậy phụ thuộc vào loại thao tác mà câu hỏi đòi hỏi, không chỉ vào dạng L1--L5. Đây là một gợi ý ban đầu cho hướng chọn cách biểu diễn theo câu hỏi ở RQ4; nó cần được kiểm tra lại khi hai loại ngữ cảnh chứa cùng dữ kiện.
+  \item L4 và L5 chưa cách nào giải được. Ở L5, ngân sách ngữ cảnh không chứa nổi một phường; ở L4, ngay cả khi được cho đúng các cạnh của lộ trình, mô hình chỉ nêu được lộ trình hợp lệ ở 4--6 trong 18 câu.
+\end{itemize}
+
+\subsection{RQ2: lỗi sinh ra ở khâu nào}
+
+\begin{itemize}
+  \item Với các cách dùng văn bản, phần lớn câu sai có ngữ cảnh thiếu bằng chứng theo cạnh (M1: 87\% số câu sai). Con số này là cận trên của lỗi do tìm thiếu, không phải ước lượng của nó: M1 cũng trả lời đúng 115 câu có ngữ cảnh thiếu bằng chứng theo cạnh. Với đồ thị con, khoảng một nửa câu sai có đủ bằng chứng theo cạnh; một phần trong đó là thiếu dữ kiện mức con đường chứ không phải dùng sai. Thước đo theo cạnh vì vậy chưa đủ để trả lời RQ2; cần một thước đo theo dữ kiện.
+  \item Với ngữ cảnh lý tưởng, mô hình đạt 68\% (văn bản) và 56\% (đồ thị). Hai con số này không phải mức trần của mô hình: chúng được đo khi mô hình phải trả lời ngay bằng JSON, không được giải thích và không bật chế độ suy nghĩ; A1T còn thiếu bằng chứng ở 36 câu. Các câu sai tập trung ở những thao tác khó làm trong một lượt trả lời: đếm, cộng độ dài, lọc theo nhiều điều kiện, lần theo nhiều bước. Vòng này chưa có nhánh đối chứng cho mô hình suy luận từng bước trước khi trả lời, nên chưa kết luận được rằng các thao tác đó bắt buộc phải giao cho công cụ. Điều có thể nói là: trong điều kiện trả lời một lượt, chỉ cải thiện việc tìm thông tin thì chưa đủ. Hai hướng cần thử ở vòng sau là cho mô hình suy luận từng bước và giao phần tính toán cho công cụ (M4, vốn thuộc thiết kế của luận văn).
+\end{itemize}
+
+\subsection{RQ3: đồ thị do LLM dựng giữ được gì}
+
+\begin{itemize}
+  \item Về độ chính xác trả lời, M2 (LightRAG) ngang với tìm kiếm văn bản thông thường (53,8\% so với 55,4\%), với chi phí cao hơn: hai lần gọi LLM cho mỗi câu hỏi và 76 phút dựng chỉ mục.
+  \item Quan hệ ``giao với'' và phường được giữ gần như trọn vẹn, còn chiều lưu thông và cấm rẽ mất khoảng một nửa (Bảng~\ref{tab:a2}). Việc mất chiều phù hợp với việc M2 không hơn M1 ở L3, nhưng vòng này chưa đủ để khẳng định quan hệ nhân quả.
+\end{itemize}
+
+\subsection{Những điều rút ra về phương pháp}
+
+Vòng thử nghiệm cũng cho thấy một số điều về chính cách làm, có giá trị cho các vòng sau.
+
+\begin{itemize}
+  \item \textbf{Kiểm tra độc lập phát hiện được lỗi mà kiểm thử thông thường bỏ sót.} Việc tính lại đáp án bằng chương trình viết riêng phát hiện một quy ước đo chưa được viết ra; việc soát câu chữ không kèm đáp án phát hiện bốn lỗi diễn đạt có hệ thống.
+  \item \textbf{Độ phủ bằng chứng theo cạnh là thước đo chặt.} Một câu trả lời có thể đúng dù độ phủ thấp, khi một câu văn tổng hợp đã chứa đáp án (Mục~\ref{sec:representations}). Cần bổ sung cách đo theo sự kiện bên cạnh cách đo theo cạnh.
+  \item \textbf{Bộ văn bản được thiết kế sau khi đã biết các đặc tả câu hỏi.} Những dữ kiện mà văn bản nêu sẵn (trạng thái chiều của cả tuyến, tổng chiều dài, phường) trùng với nội dung nhiều câu hỏi L1 và L2. Khi chia tập kiểm tra, cần giữ riêng một số đặc tả chưa được dùng lúc thiết kế văn bản và cách viết đồ thị, để kết quả không phản ánh việc ngữ cảnh đã được may đo theo câu hỏi.
+  \item \textbf{Ngữ cảnh lý tưởng cũng là một lựa chọn thiết kế.} Bằng chứng tối thiểu có thể vô tình loại bỏ các phương án gây nhiễu, làm câu hỏi dễ hơn so với ngữ cảnh thực (ví dụ ở Phụ lục~\ref{app:examples}). So sánh giữa dạng văn bản và dạng đồ thị của ngữ cảnh lý tưởng cần được đọc với lưu ý này.
+\end{itemize}

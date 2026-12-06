@@ -1,0 +1,181 @@
+\section{Các cách biểu diễn}
+\label{sec:representations}
+
+\subsection{Khung chung}
+
+Mọi cách biểu diễn dùng chung một mô hình trả lời, một lời nhắc, một định dạng đáp án và một ngân sách ngữ cảnh. Chỉ phần \emph{ngữ cảnh} đưa vào lời nhắc thay đổi (Hình~\ref{fig:representations}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.4cm and 0.9cm,
+  box/.style={draw, rounded corners, align=center, font=\footnotesize, minimum height=0.8cm, text width=3.5cm},
+  data/.style={box, fill=black!6},
+  arrow/.style={-{Stealth}}]
+\node[data] (graph) {Đồ thị chuẩn\\và lớp phường};
+\node[data, below=2.3cm of graph] (text) {Văn bản mô tả\\từng con đường};
+\node[box, right=of graph, yshift=1.6cm] (m3) {M3, M3N: đồ thị con quanh thực thể trong câu hỏi};
+\node[box, below=of m3] (a1) {A1T, A1G: bằng chứng\\của câu hỏi};
+\node[box, below=of a1] (m3t) {M3T: văn bản chọn\\theo đồ thị};
+\node[box, below=of m3t] (m1) {M1: đoạn văn chọn\\theo độ tương tự};
+\node[box, below=of m1] (m2) {M2: LightRAG (LLM dựng đồ thị từ văn bản)};
+\node[box, below=of m2] (m0) {M0: không ngữ cảnh};
+\node[box, right=of m3t, yshift=-0.6cm] (prompt) {Lời nhắc chung;\\ngữ cảnh tối đa\\16.000 ký tự};
+\node[box, below=of prompt] (llm) {LLM trả lời bằng JSON};
+\node[box, below=of llm] (score) {Chấm bằng chương trình};
+\draw[arrow] (graph) -- (text);
+\draw[arrow] (graph.east) -- ++(0.4,0) |- (m3.west);
+\draw[arrow] (graph.east) -- ++(0.4,0) |- (a1.west);
+\draw[arrow] (graph.east) -- ++(0.4,0) |- (m3t.west);
+\draw[arrow] (text.east) -- ++(0.4,0) |- ([yshift=-2mm]m3t.west);
+\draw[arrow] (text.east) -- ++(0.4,0) |- (m1.west);
+\draw[arrow] (text.east) -- ++(0.4,0) |- (m2.west);
+\foreach \n in {m3,a1,m3t,m1,m2,m0} {\draw[arrow] (\n.east) -- ++(0.35,0) |- (prompt.west);}
+\draw[arrow] (prompt) -- (llm);
+\draw[arrow] (llm) -- (score);
+\end{tikzpicture}
+\caption{Các cách tạo ngữ cảnh trong vòng thử nghiệm. Mọi cách dùng chung lời nhắc, mô hình trả lời và bộ chấm.}
+\label{fig:representations}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Các yếu tố được giữ cố định giữa các cách biểu diễn.}
+\label{tab:fixed-factors}
+\small
+\begin{tabularx}{\textwidth}{@{}L{0.28\textwidth}Y@{}}
+\toprule
+Yếu tố & Giá trị trong vòng này \\
+\midrule
+Lời nhắc trả lời & Một lời nhắc chung: vai trò, hai câu nêu phạm vi, ngữ cảnh, câu hỏi, định dạng JSON theo kiểu đáp án (Phụ lục~\ref{app:prompts}) \\
+Ngân sách ngữ cảnh & 16.000 ký tự cho mọi cách; ngữ cảnh dài hơn bị cắt theo thứ tự sắp xếp riêng của từng cách và được đếm \\
+Tham số sinh & Nhiệt độ 0, hạt giống 0, tối đa 1.024 token đầu ra \\
+Mô hình nhúng & bge-m3 (véc-tơ dày 1.024 chiều) \\
+Nhận diện thực thể trong câu hỏi & So khớp tên đường thường và tên phường với danh mục của đồ thị; dùng chung cho M3, M3N, M3T \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Nguồn tri thức dạng văn bản}
+
+M1, M2, M3T và A1T dùng chung một bộ văn bản sinh bằng mẫu câu từ đồ thị chuẩn: 528 tài liệu, mỗi tài liệu mô tả một con đường, một hẻm hoặc một địa danh, tổng cộng 468.971 ký tự, chia thành 646 đoạn không quá 1.500 ký tự. Mỗi tài liệu nêu: loại chiều lưu thông và số làn; tổng chiều dài trong khu vực bản đồ; phường; danh sách các đường giao với nó; từng đoạn giữa hai giao lộ liên tiếp theo thứ tự dọc con đường, kèm độ dài và chiều lưu thông; và các quy định cấm rẽ vô điều kiện khi xe đi từ con đường này. Dưới đây là tài liệu của đường Đinh Công Tráng.
+
+\begin{ctx}
+Đường Đinh Công Tráng là một tuyến đường. Toàn tuyến cho phép xe đi hai chiều. Tổng chiều dài của đường Đinh Công Tráng trong khu vực bản đồ là 249 m, tính theo tim đường. Đường Đinh Công Tráng nằm trọn trong phường Tân Định. Đường Đinh Công Tráng giao nhau hoặc nối trực tiếp với: Hai Bà Trưng, Thạch Thị Thanh. Đoạn Đinh Công Tráng giữa giao lộ Hai Bà Trưng và giao lộ Thạch Thị Thanh: 249 m, hai chiều.
+\end{ctx}
+
+Mỗi câu của văn bản được sinh kèm danh sách cạnh của đồ thị mà nó mô tả, dùng để đo độ phủ bằng chứng. Văn bản là nguồn duy nhất của M2: đồ thị chuẩn được cố ý giấu khỏi M2, để đo được việc LLM tự dựng lại đồ thị giữ được gì.
+
+Hai giới hạn của nguồn văn bản ảnh hưởng đến kết quả của M1, M2, M3T và A1T. Thứ nhất, \emph{cạnh không tên} (đường nhánh nối, đoạn nối trong giao lộ) không thuộc tài liệu nào; 21 trong 100 câu L4 có bằng chứng chứa cạnh như vậy. Thứ hai, 28 trong 64 quy định cấm rẽ không viết được thành câu, chủ yếu là cấm quay đầu tại điểm không có đường nào khác để gọi tên.
+
+\subsection{Từng cách biểu diễn}
+
+Bảng~\ref{tab:methods} mô tả sáu cách biểu diễn và hai mức ngữ cảnh lý tưởng được chạy trong vòng này.
+
+\begin{table}[htbp]
+\centering
+\caption{Các cách biểu diễn được thử nghiệm. Mỗi cách chạy một cấu hình.}
+\label{tab:methods}
+\small
+\begin{tabularx}{\textwidth}{@{}lL{0.25\textwidth}YL{0.22\textwidth}@{}}
+\toprule
+Mã & Ngữ cảnh & Cách chọn nội dung & Cấu hình \\
+\midrule
+M0 & Không có & -- & Mức sàn \\
+M1 & Các đoạn văn bản & Nhúng câu hỏi bằng bge-m3, lấy các đoạn gần nhất theo cosine & Tối đa 30 đoạn; số đoạn thực tế do ngân sách quyết định (mọi ngữ cảnh đều bị cắt) \\
+M2 & Thực thể, quan hệ và đoạn văn do LightRAG~1.5.8 tạo~\cite{guo2024lightrag} & LLM trích thực thể và quan hệ từ văn bản để dựng đồ thị; khi hỏi, LightRAG truy xuất ở chế độ kết hợp & 40 thực thể và quan hệ, 20 đoạn \\
+M3 & Đồ thị con của đồ thị chuẩn, mỗi dòng một cạnh, nút mang mã cục bộ & Các nút của đường (hoặc phường) được nêu trong câu hỏi và mọi nút cách chúng không quá 2 bước; cạnh gần được viết trước & 2 bước; kèm các dòng cấm rẽ \\
+M3N & Như M3, nhưng nút được gọi bằng tên giao lộ & Như M3 & Như M3 \\
+M3T & Các tài liệu văn bản & Chọn theo đồ thị: tài liệu của đường được nêu, rồi các đường trong phường được nêu, rồi các đường giao với chúng & 2 bước theo quan hệ ``giao với'' \\
+A1T & Các câu văn bản mô tả cạnh bằng chứng của câu hỏi & Lấy trực tiếp từ bằng chứng & Mức trần cho văn bản \\
+A1G & Các cạnh bằng chứng, viết theo định dạng của M3 & Lấy trực tiếp từ bằng chứng & Mức trần cho đồ thị \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+M3, M3N và M3T là ba biến thể của cùng một ý: dùng cấu trúc đồ thị chuẩn để chọn ngữ cảnh. M3 và M3N khác nhau ở cách gọi tên nút; M3T giữ cách chọn theo đồ thị nhưng trình bày bằng văn bản, nên so với M1 nó chỉ khác ở cách chọn nội dung. A1T và A1G là phép thử tách lỗi (thí nghiệm bóc tách A1): khi bằng chứng đã nằm sẵn trong ngữ cảnh, câu sai còn lại không còn do tìm thiếu.
+
+\subsection{Mỗi cặp so sánh cô lập yếu tố nào}
+\label{sec:knowledge-asymmetry}
+
+Một cách biểu diễn gồm ba yếu tố: nguồn tri thức, cách chọn nội dung và cách viết nội dung thành chữ. Bảng~\ref{tab:factors} cho biết mỗi cặp so sánh trong vòng này thay đổi yếu tố nào. Chỉ hai cặp đầu thay đổi đúng một yếu tố.
+
+\begin{table}[htbp]
+\centering
+\caption{Yếu tố khác nhau giữa các cặp cách biểu diễn. ``=''\,: giống nhau; ``$\approx$''\,: cùng nguyên tắc; ``$\neq$''\,: khác nhau.}
+\label{tab:factors}
+\small
+\begin{tabularx}{\textwidth}{@{}lcccY@{}}
+\toprule
+Cặp & Nguồn & Cách chọn & Cách viết & Cặp này cho biết gì \\
+\midrule
+M1 và M3T & = & $\neq$ & = & Ảnh hưởng của cách chọn (theo độ tương tự hay theo đồ thị) \\
+M3 và M3N & = & = & $\neq$ & Ảnh hưởng của cách gọi tên nút \\
+M1 và M2 & $\neq$ & $\neq$ & $\neq$ & So hai hệ thống trọn gói; không cô lập yếu tố nào \\
+M3 và M3T & $\neq$ & $\approx$ & $\neq$ & Không cô lập: nội dung và cách viết cùng thay đổi \\
+A1T và A1G & $\neq$ & = & $\neq$ & Không cô lập: cùng các cạnh bằng chứng nhưng dữ kiện kèm theo khác nhau \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Cột ``nguồn'' khác nhau ở ba cặp cuối vì \textbf{văn bản và danh sách cạnh trong vòng này không chứa cùng một tập dữ kiện}, dù cả hai đều sinh từ một đồ thị chuẩn:
+
+\begin{itemize}
+  \item Văn bản nêu sẵn các dữ kiện đã tổng hợp ở mức con đường: trạng thái chiều lưu thông của cả tuyến, tổng chiều dài theo tim đường, danh sách đường giao, phường. Danh sách cạnh không có các dòng như vậy; mô hình phải tự tổng hợp từ nhiều dòng.
+  \item Danh sách cạnh chỉ có hai ký hiệu, ``\texttt{->}'' và ``\texttt{<->}''. Mỗi bên của một đường đôi được viết bằng ``\texttt{->}'' như một đoạn một chiều, trong khi văn bản nói rõ đó là đường hai chiều có dải phân cách. Từ danh sách cạnh, mô hình không phân biệt được đường đôi với đường một chiều, và dòng mở đầu cũng không nêu quy ước tính chiều dài theo tim đường.
+  \item Trong danh sách cạnh, tên địa danh (công trường, vòng xoay, ngã sáu) đứng ở đúng vị trí của tên đường.
+  \item Ngược lại, văn bản thiếu các cạnh không tên và 28 trong 64 quy định cấm rẽ, là những dữ kiện mà danh sách cạnh có.
+\end{itemize}
+
+Hệ quả là nguyên tắc ``giữ nguyên tri thức, chỉ đổi cách biểu diễn'' mới được bảo đảm ở mức nguồn (mọi ngữ cảnh sinh từ một đồ thị), chưa được bảo đảm ở mức dữ kiện có mặt trong ngữ cảnh. Chênh lệch giữa các cách dùng văn bản và các cách dùng danh sách cạnh trong Mục~\ref{sec:results} vì vậy gồm cả khác biệt về nội dung, và một phần câu sai được xếp vào ``lỗi dùng thông tin'' của M3, M3N và A1G thực chất là thiếu dữ kiện. Vòng sau cần một định nghĩa ``cùng tri thức'' theo tập dữ kiện, và một cặp ngữ cảnh văn bản--đồ thị chứa đúng cùng tập dữ kiện đó (Mục~\ref{sec:future-work}).
+
+\subsection{Ví dụ: cùng một câu hỏi, các ngữ cảnh khác nhau}
+
+Xét câu hỏi L2 ``Đường Đinh Công Tráng giao với những đường nào (không tính hẻm và đường nội bộ)?'', đáp án chuẩn là \{Hai Bà Trưng, Thạch Thị Thanh\}. Với M1 và M3T, ngữ cảnh bắt đầu bằng tài liệu của đường Đinh Công Tráng đã trích ở trên, theo sau là các đoạn hoặc tài liệu khác cho đến khi đầy ngân sách. Với M3, ngữ cảnh là một đồ thị con (trích phần đầu; dòng mở đầu giải thích ký hiệu được lược bớt):
+
+\begin{ctx}
+n1 <-> n2 | Đinh Công Tráng | 249 m | P. Tân Định
+n3 <-> n1 | Hai Bà Trưng | 39 m | 2 làn | P. Tân Định / P. Xuân Hòa
+n4 <-> n2 | Thạch Thị Thanh | 194 m | 2 làn | P. Tân Định
+n1 <-> n5 | Hai Bà Trưng | 104 m | 2 làn | P. Tân Định / P. Xuân Hòa
+n2 <-> n6 | Thạch Thị Thanh | 89 m | 2 làn | P. Tân Định
+n7 -> n4 | Võ Thị Sáu | 74 m | 3 làn | P. Tân Định
+\end{ctx}
+
+Với M3N, cùng các cạnh đó được viết với tên giao lộ thay cho mã nút:
+
+\begin{ctx}
+[Hai Bà Trưng / Đinh Công Tráng] <-> [Thạch Thị Thanh / Đinh Công Tráng] | Đinh Công Tráng | 249 m | P. Tân Định
+[Hai Bà Trưng] <-> [Hai Bà Trưng / Đinh Công Tráng] | Hai Bà Trưng | 39 m | 2 làn | P. Tân Định / P. Xuân Hòa
+\end{ctx}
+
+Với M2, ngữ cảnh do LightRAG tạo gồm các thực thể và quan hệ mà LLM đã trích, mỗi mục là một đối tượng JSON:
+
+\begin{ctx}
+{"entity": "Đường Pasteur", "type": "location", "description": "Đường Pasteur là một tuyến đường quan trọng tại trung tâm thành phố Hồ Chí Minh, giao cắt hoặc nối trực tiếp với nhiều tuyến đường lớn. Tuyến đường này giao với Đường Alexandre de Rhodes, đường Hàm Nghi, ..."}
+\end{ctx}
+
+Bảng~\ref{tab:example-l2} cho biết ngữ cảnh, câu trả lời và kết quả chấm của từng cách với câu hỏi này. Hai ví dụ khác, trong đó các cách cho kết quả khác nhau, được trình bày đầy đủ ở Phụ lục~\ref{app:examples}.
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả của từng cách với câu hỏi về đường Đinh Công Tráng. ``Cắt'': ngữ cảnh bị cắt vì vượt ngân sách. ``Phủ'': độ phủ bằng chứng.}
+\label{tab:example-l2}
+\small
+\begin{tabularx}{\textwidth}{@{}lrlrYl@{}}
+\toprule
+Cách & Ký tự & Cắt & Phủ & Câu trả lời của mô hình & Chấm \\
+\midrule
+M0 & 0 & không & -- & Đường 3/2, Nguyễn Trãi, Lê Hồng Phong & Sai (không ngữ cảnh) \\
+M1 & 15.919 & có & 0,2 & Hai Bà Trưng, Thạch Thị Thanh & Đúng \\
+M2 & 16.000 & có & 0,6 & Đường Hai Bà Trưng, Đường Thạch Thị Thanh & Đúng \\
+M3 & 1.428 & không & 1,0 & Hai Bà Trưng, Thạch Thị Thanh & Đúng \\
+M3N & 2.409 & không & 1,0 & Hai Bà Trưng, Thạch Thị Thanh & Đúng \\
+M3T & 15.991 & không & 1,0 & Hai Bà Trưng, Thạch Thị Thanh & Đúng \\
+A1T & 2.064 & không & 1,0 & Hai Bà Trưng, Thạch Thị Thanh & Đúng \\
+A1G & 780 & không & 1,0 & Hai Bà Trưng, Thạch Thị Thanh & Đúng \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ví dụ này cho thấy hai điều. Thứ nhất, không có ngữ cảnh thì mô hình trả lời bằng các tên đường có thật nhưng không liên quan: mô hình không có sẵn tri thức chi tiết về mạng đường này. Thứ hai, độ phủ bằng chứng thấp không có nghĩa là trả lời sai: với M1, câu liệt kê các đường giao trong tài liệu của Đinh Công Tráng đã đủ để trả lời, dù các cạnh của hai đường kia không có trong ngữ cảnh. Độ phủ theo cạnh vì vậy là một thước đo chặt, và ``lỗi tìm thông tin'' trong báo cáo được hiểu là câu trả lời sai \emph{và} ngữ cảnh thiếu bằng chứng.

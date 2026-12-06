@@ -1,0 +1,105 @@
+\section{Thiết lập thực nghiệm}
+\label{sec:experiment-setup}
+
+\subsection{Thí nghiệm và giả thuyết}
+
+Vòng thử nghiệm mang mã EXP-004. Bản mô tả thí nghiệm được viết trước khi chạy và nêu năm giả thuyết để kiểm tra:
+
+\begin{description}
+  \item[H1.] Các cách chọn ngữ cảnh theo đồ thị (M3, M3N, M3T) chính xác hơn M1 và M2 ở L2 và L3.
+  \item[H2.] M2 không chính xác hơn M1 ở L3 và L4.
+  \item[H3.] Mọi cách biểu diễn (không kể ngữ cảnh lý tưởng) đều dưới 50\% ở L4 và L5.
+  \item[H4.] M0 gần mức đoán.
+  \item[H5.] Với ngữ cảnh lý tưởng, L1 và L2 đạt trên 80\%; lỗi còn lại ở L3--L5 là lỗi dùng thông tin.
+\end{description}
+
+Thí nghiệm gồm tám lượt chạy (M0, M1, M2, M3, M3N, M3T, A1T, A1G), mỗi lượt trả lời đủ 500 câu hỏi. Mỗi lượt được lưu thành một thư mục không sửa đổi, gồm bản kê khai, ngữ cảnh và câu trả lời nguyên văn của từng câu, và kết quả chấm.
+
+\subsection{Mô hình và môi trường chạy}
+
+Kế hoạch ban đầu là dùng Qwen2.5-7B-Instruct để trả lời và Qwen2.5-14B-Instruct để dựng chỉ mục LightRAG, đều chạy trên máy chủ của nhóm. Tại thời điểm chạy, các dịch vụ GPU riêng của đề tài không khởi động được do máy chủ dùng chung bị lệch phiên bản trình điều khiển GPU sau một lần cập nhật thư viện. Vòng này vì vậy dùng mô hình thay thế đang chạy sẵn trên máy chủ, và việc thay thế được ghi là sai lệch so với bản mô tả thí nghiệm (Bảng~\ref{tab:models}).
+
+\begin{table}[htbp]
+\centering
+\caption{Mô hình dự kiến và mô hình dùng trong vòng thử nghiệm.}
+\label{tab:models}
+\small
+\begin{tabularx}{\textwidth}{@{}L{0.24\textwidth}L{0.25\textwidth}Y@{}}
+\toprule
+Vai trò & Dự kiến & Dùng trong vòng này \\
+\midrule
+Trả lời & Qwen2.5-7B-Instruct & Qwen3-32B, lượng tử hóa 8 bit, tắt chế độ suy nghĩ, ngữ cảnh 32.768 token \\
+Dựng chỉ mục và truy vấn LightRAG & Qwen2.5-14B-Instruct & Qwen3-32B như trên \\
+Nhúng & bge-m3 trên GPU & bge-m3 chạy CPU (cosine tối thiểu 0,9998 so với bản chạy GPU đã lưu; 30 đoạn đầu trùng trung bình 29,9/30) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Kết quả của vòng này không được đặt chung bảng với kết quả của mô hình khác. Vòng chạy với mô hình dự kiến sẽ được thực hiện khi máy chủ được sửa.
+
+Mô hình trả lời mỗi câu hỏi trong một lượt. Lời nhắc yêu cầu chỉ trả về một đối tượng JSON, không giải thích, và chế độ suy nghĩ của mô hình được tắt. Mô hình vì vậy không có chỗ để suy luận từng bước trước khi trả lời; mọi kết quả ở Mục~\ref{sec:results} cần được đọc trong điều kiện này. Mỗi lượt chỉ chạy một lần, với nhiệt độ 0; độ lặp lại giữa các lần chạy chưa được đo.
+
+\subsection{Cách chấm}
+
+Mô hình trả lời bằng một đối tượng JSON theo định dạng của từng kiểu đáp án, và chương trình chấm so đáp án đó với đáp án chuẩn (Bảng~\ref{tab:scoring}).
+
+\begin{table}[htbp]
+\centering
+\caption{Điều kiện để một câu trả lời được tính là đúng, theo kiểu đáp án.}
+\label{tab:scoring}
+\small
+\begin{tabularx}{\textwidth}{@{}L{0.22\textwidth}lY@{}}
+\toprule
+Kiểu đáp án & Dùng ở & Điều kiện để tính là đúng \\
+\midrule
+Có/không & L1--L4 & Trùng đáp án chuẩn \\
+Chữ cái phương án & L1, L4 & Trùng chữ cái \\
+Tên đường, tên phường & L1--L5 & Trùng tên sau khi chuẩn hóa (chữ hoa/thường, khoảng trắng, tiền tố ``đường'', ``phường'') \\
+Số đếm & L1, L4, L5 & Trùng chính xác \\
+Độ dài (mét) & L1, L3, L4, L5 & Sai lệch không quá 10\% so với đáp án chuẩn \\
+Tập tên đường & L2, L3, L5 & Tập dự đoán trùng tập chuẩn ($F_1 = 1$) \\
+Lộ trình & L4 & Dãy đường dự đoán đi được hợp lệ trên đồ thị từ điểm đầu đến điểm cuối, với độ dài không vượt quá 2\% so với lộ trình hợp lệ ngắn nhất \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Lộ trình được chấm trên đồ thị chứ không so chuỗi với đáp án chuẩn: chương trình tìm đường đi ngắn nhất bám theo đúng dãy tên đường mà mô hình nêu, có xét chiều lưu thông và cấm rẽ. Vì vậy một lộ trình khác đáp án chuẩn nhưng hợp lệ và dài tương đương vẫn được tính đúng. Trường hợp dãy đường chỉ đi được khi đi ngược chiều hoặc rẽ ở chỗ cấm được đếm riêng. Câu hỏi lộ trình yêu cầu cả dãy đường và tổng chiều dài, nhưng con số chiều dài mô hình nêu không tham gia quyết định đúng sai: chương trình tự đo chiều dài trên đồ thị, còn con số của mô hình chỉ được ghi thành một nhãn phụ (lệch không quá 10\% so với đáp án chuẩn). Khả năng cộng chiều dài được đo ở một đặc tả riêng. Một tên địa danh trong dãy đường không được coi là tên đường.
+
+\subsection{Phân loại lỗi theo khâu}
+
+Mỗi câu trả lời sai được gán cho khâu hỏng đầu tiên, theo thứ tự ở Hình~\ref{fig:error-stages}. Mỗi câu trả lời vì vậy mang các nhãn: đúng hay sai, điểm thành phần, độ phủ bằng chứng, ngữ cảnh có bị cắt không, và khâu lỗi.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.5cm and 1.2cm,
+  test/.style={draw, diamond, aspect=2.6, align=center, font=\footnotesize, inner sep=1pt, text width=3.3cm},
+  outcome/.style={draw, rounded corners, align=center, font=\footnotesize, minimum height=0.8cm, text width=3.2cm, fill=black!6},
+  arrow/.style={-{Stealth}}]
+\node[outcome, fill=white] (wrong) {Câu trả lời sai};
+\node[test, below=of wrong] (json) {Đọc được JSON\\đúng định dạng?};
+\node[test, below=of json] (context) {Có ngữ cảnh?};
+\node[test, below=of context] (entity) {Nhận đúng thực thể trong câu hỏi? (M3, M3N, M3T)};
+\node[test, below=of entity] (recall) {Độ phủ bằng chứng\\bằng 1?};
+\node[outcome, right=of json] (e1) {Lỗi định dạng};
+\node[outcome, right=of context] (e2) {Không có ngữ cảnh (M0)};
+\node[outcome, right=of entity] (e3) {Lỗi liên kết thực thể};
+\node[outcome, right=of recall] (e4) {Lỗi tìm thông tin};
+\node[outcome, below=of recall] (e5) {Lỗi dùng thông tin};
+\draw[arrow] (wrong) -- (json);
+\draw[arrow] (json) -- node[left, font=\footnotesize] {có} (context);
+\draw[arrow] (context) -- node[left, font=\footnotesize] {có} (entity);
+\draw[arrow] (entity) -- node[left, font=\footnotesize] {có} (recall);
+\draw[arrow] (recall) -- node[left, font=\footnotesize] {có} (e5);
+\draw[arrow] (json) -- node[above, font=\footnotesize] {không} (e1);
+\draw[arrow] (context) -- node[above, font=\footnotesize] {không} (e2);
+\draw[arrow] (entity) -- node[above, font=\footnotesize] {không} (e3);
+\draw[arrow] (recall) -- node[above, font=\footnotesize] {không} (e4);
+\end{tikzpicture}
+\caption{Cách gán một câu trả lời sai cho khâu hỏng đầu tiên.}
+\label{fig:error-stages}
+\end{figure}
+
+\subsection{Chi phí}
+
+Mỗi lượt chạy ghi lại cho từng câu hỏi: số token đầu vào và đầu ra, số lần gọi LLM, thời gian trả lời, và độ dài ngữ cảnh. Với cách cần dựng chỉ mục (M2), thời gian dựng, số lần gọi và số token dựng chỉ mục được ghi riêng.

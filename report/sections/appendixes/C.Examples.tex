@@ -1,0 +1,94 @@
+\chapter{Ví dụ về câu hỏi, ngữ cảnh và câu trả lời}
+\label{app:examples}
+
+Phụ lục này trình bày hai câu hỏi mà các cách biểu diễn cho kết quả khác nhau, kèm ngữ cảnh lý tưởng, câu trả lời của mô hình và các nhãn chấm. Mọi nội dung được chép từ các lượt chạy của thí nghiệm EXP-004.
+
+\section{Ví dụ L3: giao lộ thứ hai trên đường một chiều}
+
+\paragraph{Câu hỏi.} ``Trên đường một chiều Phùng Khắc Khoan, đi đúng chiều từ giao lộ với đường Nguyễn Đình Chiểu, sau khi qua giao lộ đầu tiên thì xe gặp giao lộ với đường nào? Bỏ qua hẻm và đường nội bộ.''
+
+\paragraph{Đáp án chuẩn.} Điện Biên Phủ. Bằng chứng gồm 7 cạnh.
+
+\paragraph{Ngữ cảnh lý tưởng dạng đồ thị (A1G), sau dòng mở đầu.}
+\begin{ctx}
+n1 -> n2 | Điện Biên Phủ | 129 m | 3 làn | P. Tân Định
+n3 -> n4 | Nguyễn Đình Chiểu | 132 m | 2 làn | P. Sài Gòn / P. Tân Định
+n5 -> n4 | Phùng Khắc Khoan | 151 m | 2 làn | P. Sài Gòn
+n6 -> n1 | Phùng Khắc Khoan | 154 m | 2 làn | P. Tân Định
+n4 -> n6 | Phùng Khắc Khoan | 159 m | 2 làn | P. Tân Định
+n4 -> n7 | Nguyễn Đình Chiểu | 140 m | 2 làn | P. Sài Gòn / P. Tân Định
+n8 -> n1 | Điện Biên Phủ | 122 m | 3 làn | P. Tân Định
+\end{ctx}
+
+\paragraph{Ngữ cảnh lý tưởng dạng văn bản (A1T), các câu về đường Phùng Khắc Khoan.}
+\begin{ctx}
+Đường Phùng Khắc Khoan là một tuyến đường. Toàn tuyến là đường một chiều. Đường có 2 làn xe. [...] Đường Phùng Khắc Khoan giao nhau hoặc nối trực tiếp với: Nguyễn Thị Minh Khai, Nguyễn Văn Thủ, Nguyễn Đình Chiểu, Trần Cao Vân, Điện Biên Phủ.
+Đoạn Phùng Khắc Khoan từ giao lộ Nguyễn Đình Chiểu đến giao lộ Nguyễn Văn Thủ: 159 m, một chiều (xe chỉ được đi từ giao lộ Nguyễn Đình Chiểu về giao lộ Nguyễn Văn Thủ).
+Đoạn Phùng Khắc Khoan từ giao lộ Nguyễn Văn Thủ đến giao lộ Điện Biên Phủ: 154 m, một chiều (xe chỉ được đi từ giao lộ Nguyễn Văn Thủ về giao lộ Điện Biên Phủ).
+\end{ctx}
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả của từng cách với câu hỏi về đường Phùng Khắc Khoan.}
+\small
+\begin{tabular}{@{}lrlrll@{}}
+\toprule
+Cách & Ký tự & Cắt & Phủ & Câu trả lời & Chấm \\
+\midrule
+M0 & 0 & không & -- & Đinh Tiên Hoàng & Sai (không ngữ cảnh) \\
+M1 & 15.820 & có & 0,71 & Nguyễn Văn Thủ & Sai (tìm thông tin) \\
+M2 & 16.000 & có & 1,0 & Nguyễn Văn Thủ & Sai (dùng thông tin) \\
+M3 & 12.344 & không & 1,0 & Điện Biên Phủ & Đúng \\
+M3N & 15.920 & có & 1,0 & Trần Cao Vân & Sai (dùng thông tin) \\
+M3T & 15.889 & không & 0,71 & Nguyễn Văn Thủ & Sai (tìm thông tin) \\
+A1T & 3.558 & không & 1,0 & Nguyễn Văn Thủ & Sai (dùng thông tin) \\
+A1G & 905 & không & 1,0 & Điện Biên Phủ & Đúng \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Nhận xét.} Văn bản nêu đủ hai đoạn liên tiếp, nhưng mô hình trả lời giao lộ thứ nhất (Nguyễn Văn Thủ) thay vì giao lộ thứ hai; đây là lỗi dùng thông tin. Với ngữ cảnh lý tưởng dạng đồ thị, mô hình trả lời đúng; tuy nhiên bằng chứng dạng đồ thị không chứa cạnh nào của đường Nguyễn Văn Thủ (nút n6 là giao lộ đó nhưng không có tên), nên tên của giao lộ thứ nhất không xuất hiện trong ngữ cảnh. Trên cả đặc tả này, A1G đúng 10/10 trong khi M3, với đồ thị con đầy đủ, chỉ đúng 1/10. Lợi thế của A1G ở đặc tả này vì vậy có phần đến từ việc ngữ cảnh tối thiểu đã loại mất phương án gây nhiễu.
+
+\section{Ví dụ L4: lộ trình hợp lệ ngắn nhất}
+
+\paragraph{Câu hỏi.} ``Tìm tuyến đường ngắn nhất cho ô tô, tuân thủ đường một chiều và các biển cấm rẽ, đi từ giao lộ đường Lê Lai và đường Nguyễn Trãi đến giao lộ đường Lý Tự Trọng và đường Đặng Trần Côn. Cho biết thứ tự các đường xe chạy trên và tổng chiều dài tuyến đường tính bằng mét.''
+
+\paragraph{Đáp án chuẩn.} Nguyễn Trãi, rồi Lý Tự Trọng; 718 m. Lộ trình đi qua 11 nút và băng qua Ngã sáu Phù Đổng; bằng chứng gồm 10 cạnh.
+
+\paragraph{Cách chấm.} Câu trả lời không được so chuỗi với đáp án chuẩn. Chương trình tìm trên đồ thị chuẩn đường đi ngắn nhất từ giao lộ đầu đến giao lộ cuối mà đi lần lượt trên đúng các con đường mô hình nêu, đúng chiều và không rẽ ở chỗ cấm; giữa các con đường, xe được đi qua cạnh không tên và cạnh của địa danh. Câu trả lời đúng khi tìm được đường đi như vậy và nó không dài hơn 718 m quá 2\%. Nếu không tìm được, chương trình thử lại mà bỏ qua chiều lưu thông và cấm rẽ, để phân biệt ``chỉ đi được khi ngược chiều hoặc rẽ ở chỗ cấm'' với ``không đi được''. Chiều dài mô hình nêu không tham gia quyết định đúng sai.
+
+\paragraph{Ngữ cảnh lý tưởng dạng đồ thị (A1G), sau dòng mở đầu.}
+\begin{ctx}
+n1 -> n2 | Nguyễn Trãi | 41 m | 2 làn | P. Bến Thành
+n2 -> n3 | Nguyễn Trãi | 150 m | 2 làn | P. Bến Thành
+n4 -> n5 | Ngã sáu Phù Đổng | 4 m | 3 làn | P. Bến Thành
+n3 -> n6 | Ngã sáu Phù Đổng | 28 m | 3 làn | P. Bến Thành
+n5 -> n7 | Ngã sáu Phù Đổng | 7 m | 3 làn | P. Bến Thành
+n8 -> n9 | Lý Tự Trọng | 139 m | 2 làn | P. Bến Thành
+n10 -> n11 | Nguyễn Trãi | 54 m | 2 làn | P. Bến Thành
+n11 -> n1 | Nguyễn Trãi | 278 m | 2 làn | P. Bến Thành
+n6 -> n4 | Ngã sáu Phù Đổng | 13 m | 3 làn | P. Bến Thành
+n7 -> n8 | Ngã sáu Phù Đổng | 5 m | 3 làn | P. Bến Thành
+\end{ctx}
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả của từng cách với câu hỏi lộ trình. ``Hợp lệ'': dãy đường đi được trên đồ thị, đúng chiều và không rẽ ở chỗ cấm.}
+\small
+\begin{tabularx}{\textwidth}{@{}lrL{0.36\textwidth}rY@{}}
+\toprule
+Cách & Phủ & Lộ trình mô hình nêu & Độ dài nêu & Chấm \\
+\midrule
+M0 & -- & Lê Lai, Nguyễn Trãi, Lý Tự Trọng, Đặng Trần Côn & 1.200 & Sai; chỉ đi được khi ngược chiều hoặc rẽ ở chỗ cấm \\
+M1 & 0,5 & Lê Lai, Lý Tự Trọng & 248 & Sai; không đi được \\
+M2 & 0,1 & Lê Lai, Nguyễn Thị Nghĩa, Lý Tự Trọng & 453 & Sai; chỉ đi được khi ngược chiều hoặc rẽ ở chỗ cấm \\
+M3 & 1,0 & Lê Lai, lặp lại đến hết giới hạn đầu ra & -- & Sai (định dạng) \\
+M3N & 0,7 & Lê Lai, ``Lê Lai / Nguyễn Văn Tráng'', Lý Tự Trọng, ``Lý Tự Trọng / Đặng Trần Côn'' & 302 & Sai; nêu tên giao lộ thay cho tên đường \\
+M3T & 0,5 & Lê Lai, Lý Tự Trọng, Đặng Trần Côn & 125 & Sai; không đi được \\
+A1T & 1,0 & Nguyễn Trãi, Lý Tự Trọng & 210 & Đúng; độ dài nêu ra sai \\
+A1G & 1,0 & Nguyễn Trãi, Ngã sáu Phù Đổng, Lý Tự Trọng & 200 & Sai (dùng thông tin) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Nhận xét.} Ví dụ này cho thấy ba kiểu lỗi điển hình ở câu hỏi lộ trình. Thứ nhất, các cách dùng văn bản nêu một dãy đường có thật nhưng không tạo thành lộ trình hợp lệ. Thứ hai, không cách nào cộng đúng độ dài: ngay cả câu trả lời được tính đúng về lộ trình (A1T) cũng nêu 210 m thay vì 718 m. Thứ ba, cách viết ngữ cảnh ảnh hưởng đến câu trả lời: M3N chép tên giao lộ vào danh sách đường, còn A1G nêu ``Ngã sáu Phù Đổng'', một địa danh đứng ở đúng vị trí của tên đường trong các dòng cạnh ở trên. Bộ chấm không coi địa danh là tên đường nên câu trả lời của A1G bị tính sai, dù ba tên được nêu đúng theo thứ tự xe đi qua; đây là hệ quả của cách viết ngữ cảnh và của quy tắc chấm hơn là một lỗi suy luận của mô hình. Đây cũng là câu duy nhất trong 4.000 câu trả lời bị lỗi định dạng (M3).

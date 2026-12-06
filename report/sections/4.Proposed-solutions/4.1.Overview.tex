@@ -1,0 +1,19 @@
+\section{Tổng quan}
+\label{sec:overview}
+
+Thử nghiệm của Thực tập 2 là một vòng làm hoàn chỉnh ở quy mô nhỏ, gồm bốn khâu nối tiếp nhau (Hình~\ref{fig:pipeline}): dựng đồ thị chuẩn từ OpenStreetMap; tạo bộ câu hỏi có đáp án và bằng chứng tính từ đồ thị; tạo ngữ cảnh theo từng cách biểu diễn và gọi LLM với cùng một lời nhắc; chấm điểm và phân loại lỗi bằng chương trình.
+
+\input{sections/pipeline.tex}
+
+Toàn bộ thử nghiệm tuân theo các nguyên tắc thiết kế sau.
+
+\begin{itemize}
+  \item \textbf{Đáp án luôn do chương trình tính từ đồ thị chuẩn}, không do người hay LLM viết.
+  \item \textbf{Mỗi câu hỏi ghi lại bằng chứng cần thiết}, là tập nút và cạnh của đồ thị chuẩn cần có để trả lời. Bằng chứng là cơ sở để tách lỗi tìm thông tin khỏi lỗi dùng thông tin.
+  \item \textbf{Chỉ cách biểu diễn thay đổi.} LLM trả lời, lời nhắc, định dạng đáp án và ngân sách ngữ cảnh giữ nguyên giữa các cách.
+  \item \textbf{Không dùng LLM làm giám khảo.} Mọi câu trả lời được chấm bằng chương trình.
+  \item \textbf{Dữ liệu được đóng băng.} Bản chụp OpenStreetMap, đồ thị chuẩn, bộ câu hỏi và kết quả từng lượt chạy được lưu kèm mã kiểm SHA-256 và không bao giờ bị sửa; thay đổi phải tạo mã định danh mới.
+  \item \textbf{Viết bản mô tả thí nghiệm trước khi chạy.} Bản mô tả ghi rõ nội dung, cách cài đặt, cách đánh giá và các giả thuyết; mọi sai lệch so với bản mô tả được ghi lại.
+\end{itemize}
+
+Mã nguồn được viết bằng Python, có kiểm thử đơn vị (262 kiểm thử), kiểm tra kiểu tĩnh và kiểm tra định dạng trước mỗi lần hoàn thành một phần việc.

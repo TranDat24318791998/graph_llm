@@ -1,0 +1,129 @@
+% Report of "Thuc tap 2" (the first research stage of the master's thesis), main file. Build from this directory: see README.md.
+% Layout values (margins, 13pt, 1.5 line spacing) are assumptions until the
+% university's formatting rules are checked.
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage[fontsize=13pt]{scrextend}
+\usepackage[a4paper,left=3.5cm,right=2cm,top=3cm,bottom=3cm]{geometry}
+
+% Fonts are loaded by file name because Tectonic does not register its bundled
+% fonts with the system. TeX Gyre Termes is a Times New Roman equivalent.
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[
+  Extension=.otf,
+  UprightFont=*-regular,
+  BoldFont=*-bold,
+  ItalicFont=*-italic,
+  BoldItalicFont=*-bolditalic]
+\setmonofont{texgyrecursor}[
+  Extension=.otf,
+  UprightFont=*-regular,
+  BoldFont=*-bold,
+  ItalicFont=*-italic,
+  BoldItalicFont=*-bolditalic,
+  Scale=0.9]
+
+\usepackage{polyglossia}
+\setdefaultlanguage{vietnamese}
+\setotherlanguage{english}
+
+\usepackage{setspace}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{array}
+\usepackage{float}
+\usepackage{fvextra}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{images/}}
+\onehalfspacing
+\emergencystretch=2em
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Verbatim block for contexts, prompts and model answers (long lines are wrapped).
+\DefineVerbatimEnvironment{ctx}{Verbatim}{fontsize=\footnotesize,breaklines=true,breakanywhere=true,frame=single,framesep=2mm,rulecolor=\color{black!40},baselinestretch=1.0}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\graphid}{\code{hcmc\_district1\_v3\_p2}}
+\newcommand{\reporttype}{Báo cáo Thực tập 2}
+
+% Thesis details used by the front matter.
+\newcommand{\thesistitlevi}{So sánh có kiểm soát các cách biểu diễn đồ thị cho hệ hỏi--đáp dựa trên mô hình ngôn ngữ lớn: nghiên cứu trên đồ thị mạng lưới đường đô thị}
+\newcommand{\thesistitleen}{Which Graph Representation Helps LLMs Answer Best? A Controlled Comparison of Graph Representations for LLM-based Question Answering on Urban Road Networks}
+\newcommand{\thesisauthor}{Trần Phan Quốc Đạt}
+\newcommand{\thesisstudentid}{2470077}
+\newcommand{\thesismajor}{Khoa học Máy tính}
+\newcommand{\thesissupervisor}{Thoại Nam}
+\newcommand{\thesisplace}{TP. Hồ Chí Minh}
+\newcommand{\thesisdate}{tháng 12 năm 2026}
+
+\begin{document}
+
+\pagenumbering{roman}
+\input{sections/cover-page.tex}
+% The supervisor page and the acknowledgements are part of the template but are
+% left out until the supervisor's name and the acknowledgement text are provided.
+% \input{sections/ins-signature.tex}
+\input{sections/decl-of-authen.tex}
+% \input{sections/ack.tex}
+\input{sections/abstract.tex}
+\input{sections/contents.tex}
+\input{sections/list-of-abbreviations.tex}
+\input{sections/table-of-glossary.tex}
+
+\clearpage
+\pagenumbering{arabic}
+
+\chapter{Giới thiệu}
+\label{chap:introduction}
+\input{sections/1.Introduction/1.1.Motivation.tex}
+\input{sections/1.Introduction/1.2.Goals.tex}
+\input{sections/1.Introduction/1.3.Scope.tex}
+\input{sections/1.Introduction/1.4.Thesis-structure.tex}
+
+\chapter{Các công trình liên quan}
+\label{chap:related-works}
+\input{sections/related_work.tex}
+
+\chapter{Cơ sở lý thuyết}
+\label{chap:background}
+\input{sections/3.Theoretical-Background/3.1.Road-network-graph.tex}
+\input{sections/3.Theoretical-Background/3.2.LLM-and-RAG.tex}
+\input{sections/3.Theoretical-Background/3.3.Graph-RAG.tex}
+\input{sections/3.Theoretical-Background/3.4.Evaluation-metrics.tex}
+
+\chapter{Phương pháp và thử nghiệm ban đầu}
+\label{chap:proposed-solutions}
+\input{sections/4.Proposed-solutions/4.1.Overview.tex}
+\input{sections/4.Proposed-solutions/4.2.Reference-graph.tex}
+\input{sections/4.Proposed-solutions/4.3.Question-set.tex}
+\input{sections/4.Proposed-solutions/4.4.Representations.tex}
+\input{sections/4.Proposed-solutions/4.5.Experiment-setup.tex}
+\input{sections/4.Proposed-solutions/4.6.Results.tex}
+\input{sections/4.Proposed-solutions/4.7.Discussion.tex}
+
+\chapter{Kết luận và kế hoạch phát triển}
+\label{chap:conclusion}
+\input{sections/5.Conclusion/5.1.Summary.tex}
+\input{sections/5.Conclusion/5.2.Limitations.tex}
+\input{sections/5.Conclusion/5.3.Future-work.tex}
+
+\input{sections/references.tex}
+
+\appendix
+\input{sections/appendixes/A.Question-specifications.tex}
+\input{sections/appendixes/B.Prompts.tex}
+\input{sections/appendixes/C.Examples.tex}
+
+\end{document}

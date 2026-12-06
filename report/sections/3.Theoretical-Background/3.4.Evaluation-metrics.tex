@@ -1,0 +1,30 @@
+\section{Các độ đo đánh giá}
+\label{sec:metrics}
+
+Mọi độ đo trong đề tài do chương trình tính; không dùng LLM làm giám khảo.
+
+\subsection{Độ chính xác và F1 của tập}
+
+Độ chính xác là tỉ lệ câu hỏi được trả lời đúng. Với câu hỏi có đáp án là một tập tên đường, gọi $P$ là tập dự đoán và $T$ là tập chuẩn; độ chính xác của tập, độ phủ và F1 là
+\[
+  \mathrm{Pr} = \frac{|P \cap T|}{|P|}, \qquad
+  \mathrm{Rc} = \frac{|P \cap T|}{|T|}, \qquad
+  F_1 = \frac{2 \cdot \mathrm{Pr} \cdot \mathrm{Rc}}{\mathrm{Pr} + \mathrm{Rc}} .
+\]
+Một câu hỏi dạng tập được tính là đúng khi $F_1 = 1$; giá trị $F_1$ được giữ làm điểm thành phần.
+
+\subsection{Độ phủ bằng chứng}
+
+Mỗi câu hỏi $q$ có tập cạnh bằng chứng $E_q \subseteq E$, là các cạnh của đồ thị chuẩn cần có để trả lời. Với một ngữ cảnh $c$, gọi $E(c)$ là tập cạnh mà ngữ cảnh mô tả. Độ phủ bằng chứng là
+\[
+  \mathrm{recall}(q, c) = \frac{|E_q \cap E(c)|}{|E_q|} .
+\]
+Độ phủ bằng 1 nghĩa là ngữ cảnh chứa đủ bằng chứng. Đại lượng này cho phép tách một câu trả lời sai thành \emph{lỗi tìm thông tin} (độ phủ nhỏ hơn 1) và \emph{lỗi dùng thông tin} (độ phủ bằng 1 nhưng mô hình vẫn sai).
+
+\subsection{Công cụ thống kê}
+
+\begin{itemize}
+  \item \textbf{Khoảng tin cậy cho một tỉ lệ.} Báo cáo dùng khoảng tin cậy Wilson 95\%. Với $n$ câu hỏi, nửa độ rộng của khoảng không vượt quá khoảng $1{,}96\sqrt{0{,}25/n}$, tức khoảng 10 điểm phần trăm khi $n = 100$ và 4,4 điểm khi $n = 500$.
+  \item \textbf{Kiểm định McNemar} so sánh hai tỉ lệ đo trên cùng một tập câu hỏi~\cite{mcnemar1947note}, theo hướng dẫn về kiểm định ý nghĩa thống kê trong xử lý ngôn ngữ tự nhiên~\cite{dror2018hitchhiker}.
+  \item \textbf{Mức đoán.} Với câu hỏi có/không, đoán ngẫu nhiên đạt 50\%; kết quả trên dạng câu hỏi này cần được đọc cạnh mức đó.
+\end{itemize}

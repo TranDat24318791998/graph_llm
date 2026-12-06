@@ -1,0 +1,16 @@
+\section{Đồ thị mạng lưới đường}
+\label{sec:road-graph}
+
+\subsection{Mô hình đồ thị}
+
+Mạng đường được mô hình hóa thành một đa đồ thị có hướng $G = (V, E)$. Mỗi nút $v \in V$ là một giao lộ hoặc điểm cụt, có tọa độ. Mỗi cạnh $e = (u, v, k) \in E$ là một đoạn đường có hướng từ $u$ đến $v$; chỉ số $k$ phân biệt các cạnh song song, vì giữa hai nút có thể có hơn một đoạn đường. Cạnh mang các thuộc tính như tên đường, chiều dài, cấp đường và số làn. Đường một chiều được biểu diễn bằng một cạnh theo chiều được phép; đường hai chiều bằng hai cạnh ngược nhau. OSMnx tải dữ liệu OpenStreetMap và dựng đồ thị dạng này~\cite{boeing2017osmnx}.
+
+Đồ thị đường rất thưa: số cạnh cùng bậc với số nút. Vì vậy đồ thị được lưu dưới dạng danh sách kề (với mỗi nút, danh sách các cạnh đi ra kèm thuộc tính), không dùng ma trận kề.
+
+\subsection{Quy định cấm rẽ}
+
+Ngoài chiều lưu thông, OpenStreetMap còn ghi các quy định cấm rẽ tại giao lộ. Một quy định cấm rẽ cấm đi liên tiếp qua một dãy cạnh cụ thể, ví dụ từ đoạn $a$ rẽ trái sang đoạn $b$. Một lộ trình \emph{hợp lệ} phải đi đúng chiều của mọi cạnh và không vi phạm quy định cấm rẽ nào.
+
+\subsection{Đường đi ngắn nhất}
+
+Khi trọng số cạnh không âm (ở đây là chiều dài đoạn đường), thuật toán Dijkstra tìm được đường đi ngắn nhất từ một nút nguồn~\cite{dijkstra1959note}. Trên đồ thị có hướng, kết quả tự động tuân theo chiều của đường một chiều. Quy định cấm rẽ thì không biểu diễn được bằng cách bỏ cạnh, vì nó cấm một dãy cạnh liên tiếp chứ không cấm một cạnh. Để tuân theo cấm rẽ, thuật toán được chạy trên các trạng thái có ghi những cạnh vừa đi qua, và bỏ những bước chuyển hoàn thành một dãy cạnh bị cấm. Trọng số vẫn không âm nên tính đúng đắn của thuật toán được giữ nguyên: kết quả là đường ngắn nhất trong các đường hợp lệ.

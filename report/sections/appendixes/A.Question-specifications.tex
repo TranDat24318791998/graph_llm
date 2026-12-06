@@ -1,0 +1,69 @@
+\chapter{Các đặc tả câu hỏi}
+\label{app:question-specifications}
+
+Bảng dưới liệt kê 50 đặc tả của bộ câu hỏi v0.4, kiểu đáp án và số câu của từng đặc tả. Mỗi đặc tả có năm mẫu câu tiếng Việt.
+
+\begingroup
+\small
+\begin{longtable}{@{}lL{0.6\textwidth}L{0.17\textwidth}r@{}}
+\toprule
+Dạng & Nội dung đặc tả & Kiểu đáp án & Số câu \\
+\midrule
+\endhead
+L1 & Con đường có phải đường một chiều trên toàn tuyến không & Có/không & 10 \\
+L1 & Loại chiều lưu thông của con đường (chọn a, b hoặc c) & Phương án & 10 \\
+L1 & Đường hai chiều có đoạn nào có dải phân cách không & Có/không & 10 \\
+L1 & Tổng chiều dài của con đường trong khu vực bản đồ & Số (mét) & 10 \\
+L1 & Con đường có dài hơn một ngưỡng không & Có/không & 10 \\
+L1 & Trong hai con đường, đường nào dài hơn & Tên đường & 10 \\
+L1 & Con đường nằm trọn trong phường nào & Tên phường & 10 \\
+L1 & Con đường có đi qua phường P không & Có/không & 10 \\
+L1 & Con đường đi qua mấy phường & Số đếm & 10 \\
+L1 & Con đường có đoạn nào là ranh giới giữa hai phường không & Có/không & 10 \\
+\midrule
+L2 & Các đường giao với đường X & Tập tên đường & 12 \\
+L2 & Hai đường có giao nhau không & Có/không & 10 \\
+L2 & Trong bốn đường, đường nào giao với X & Tên đường & 10 \\
+L2 & Trong bốn đường, đường nào không giao với X & Tên đường & 10 \\
+L2 & Các đường khác cùng gặp nhau tại giao lộ A--B & Tập tên đường & 10 \\
+L2 & Các đường gặp nhau tại một công trường, vòng xoay & Tập tên đường & 8 \\
+L2 & Các đường giao với cả A và B & Tập tên đường & 10 \\
+L2 & Các đường một chiều giao với X & Tập tên đường & 10 \\
+L2 & Các đường đi qua phường P giao với X & Tập tên đường & 10 \\
+L2 & X có giao với cả ba đường cho trước không & Có/không & 10 \\
+\midrule
+L3 & Giao lộ tiếp theo khi đi đúng chiều trên đường một chiều & Tên đường & 10 \\
+L3 & Giao lộ thứ hai khi đi đúng chiều trên đường một chiều & Tên đường & 10 \\
+L3 & Giao lộ liền trước trên đường một chiều & Tên đường & 10 \\
+L3 & Chiều lưu thông có phải từ giao lộ A về giao lộ B không & Có/không & 10 \\
+L3 & Đi đúng chiều thì gặp đường A hay đường B trước & Tên đường & 10 \\
+L3 & Các giao lộ nằm giữa hai giao lộ trên đường một chiều & Tập tên đường & 10 \\
+L3 & Độ dài giữa hai giao lộ dọc theo đường một chiều & Số (mét) & 10 \\
+L3 & Giao lộ tiếp theo trên đường hai chiều, theo một hướng đi cho trước & Tên đường & 10 \\
+L3 & Đường một chiều kết thúc tại giao lộ với đường nào & Tập tên đường & 10 \\
+L3 & Đường một chiều xuất phát từ giao lộ với đường nào & Tập tên đường & 10 \\
+\midrule
+L4 & Lộ trình hợp lệ ngắn nhất và độ dài của nó & Lộ trình & 18 \\
+L4 & Độ dài của lộ trình hợp lệ ngắn nhất & Số (mét) & 10 \\
+L4 & Con đường đầu tiên xe chuyển sang trên lộ trình ngắn nhất & Tên đường & 10 \\
+L4 & Số con đường trên lộ trình ngắn nhất & Số đếm & 12 \\
+L4 & Một lộ trình cho trước có hợp lệ không & Có/không & 10 \\
+L4 & Trong hai lộ trình cho trước, lộ trình nào ngắn hơn & Phương án & 10 \\
+L4 & Lượt về có dài hơn lượt đi ít nhất 20\% không & Có/không & 10 \\
+L4 & Có đến được trong một quãng đường cho trước không & Có/không & 10 \\
+L4 & Lộ trình ngắn nhất có chạy trên đường S không & Có/không & 10 \\
+\midrule
+L5 & Số đường theo loại chiều lưu thông trong phường & Số đếm & 10 \\
+L5 & Số đường trong phường dài hơn một ngưỡng & Số đếm & 10 \\
+L5 & Số đường đi qua phường P giao với X & Số đếm & 16 \\
+L5 & Trong hai phường, phường nào có tổng chiều dài đường lớn hơn & Tên phường & 10 \\
+L5 & Trong ba phường, phường nào đứng đầu & Tên phường & 10 \\
+L5 & Các đường đi qua cả hai phường & Tập tên đường & 8 \\
+L5 & Đường dài nhất trong phường & Tên đường & 8 \\
+L5 & Tổng chiều dài đường trong phường & Số (mét) & 6 \\
+L5 & Các đường chạy dọc ranh giới hai phường & Tập tên đường & 6 \\
+L5 & Số đường hai chiều giao với X & Số đếm & 8 \\
+L5 & Số đường giao với cả A và B & Số đếm & 8 \\
+\bottomrule
+\end{longtable}
+\endgroup
