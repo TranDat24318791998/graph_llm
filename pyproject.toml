@@ -11,7 +11,9 @@ dependencies = [
     "openai>=3.58.0",
     "osmnx>=2.1.2",
     "pydantic>=2.7",
+    "pyproj>=3.8.0",
     "pyyaml>=6.0.3",
+    "shapely>=2.2.0",
 ]
 
 [dependency-groups]
@@ -22,6 +24,7 @@ dev = [
     "ruff>=0.6",
     "types-networkx>=3.6.1.20261114",
     "types-pyyaml>=6.0.12.20261113",
+    "types-shapely>=2.2.0.20261117",
 ]
 
 [build-system]

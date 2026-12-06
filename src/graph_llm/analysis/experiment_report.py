@@ -355,10 +355,17 @@ def render_report(
     return "\n".join(lines)
 
 
-def write_per_question_table(path: Path, questions: list[Question], runs: list[LoadedRun]) -> None:
+def write_per_question_table(
+    path: Path,
+    questions: list[Question],
+    runs: list[LoadedRun],
+    include_context_columns: bool = False,
+) -> None:
     """Write one row per question with its features and every run's outcome and cost.
 
-    This is the table later method design (RQ4) starts from.
+    This is the table later method design (RQ4) starts from. With
+    ``include_context_columns`` (benchmark v0.4 rounds) each run also gets its context
+    length, truncation flag, completion tokens and LLM calls.
     """
     header = [
         "question_id",
@@ -377,6 +384,13 @@ def write_per_question_table(path: Path, questions: list[Question], runs: list[L
             f"{run.name}_prompt_tokens",
             f"{run.name}_latency_s",
         ]
+        if include_context_columns:
+            header += [
+                f"{run.name}_context_characters",
+                f"{run.name}_context_truncated",
+                f"{run.name}_completion_tokens",
+                f"{run.name}_llm_calls",
+            ]
     with path.open("w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file)
         writer.writerow(header)
@@ -400,4 +414,12 @@ def write_per_question_table(path: Path, questions: list[Question], runs: list[L
                     prediction.prompt_tokens,
                     f"{prediction.latency_s:.2f}",
                 ]
+                if include_context_columns:
+                    truncated = prediction.context_truncated
+                    row += [
+                        len(prediction.context),
+                        "" if truncated is None else int(truncated),
+                        prediction.completion_tokens,
+                        prediction.llm_call_count,
+                    ]
             writer.writerow(row)

@@ -50,6 +50,8 @@ def save_corpus(
     embeddings: npt.NDArray[np.float32],
     embedding_model: str,
     directory: Path = CORPUS_DIRECTORY,
+    text_version: str | None = None,
+    ward_layer_id: str | None = None,
 ) -> CorpusManifest:
     """Write a corpus once.
 
@@ -78,6 +80,8 @@ def save_corpus(
         chunk_count=len(chunks),
         character_count=sum(len(document.text) for document in documents),
         embedding_model=embedding_model,
+        text_version=text_version,
+        ward_layer_id=ward_layer_id,
         documents_sha256=compute_sha256(documents_path),
         chunks_sha256=compute_sha256(chunks_path),
         embeddings_sha256=compute_sha256(embeddings_path),

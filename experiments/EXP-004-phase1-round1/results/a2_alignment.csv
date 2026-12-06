@@ -1,0 +1,23 @@
+measure_id,section,numerator,denominator,share,definition
+entities_regular_streets_matched,entities,299,299,1.0000,Corpus documents of regular streets whose street name key equals the name key of at least one LightRAG entity.
+entities_alley_streets_matched,entities,212,212,1.0000,Corpus documents of alley streets whose street name key equals the name key of at least one LightRAG entity.
+entities_internal_streets_matched,entities,17,17,1.0000,Corpus documents of internal streets whose street name key equals the name key of at least one LightRAG entity.
+entities_places_matched,entities,8,8,1.0000,"Named places of the reference graph (squares, roundabouts; junction names, not corpus documents) whose name key equals the name key of an entity."
+entities_streets_with_several_entities,entities,231,528,0.4375,"Matched corpus streets with more than one entity of the same name key (LightRAG kept separate nodes, for example with and without 'Đường')."
+entities_matching_no_street,entities,860,1601,0.5372,LightRAG entities whose name key equals the name key of no corpus street.
+meets_recall_regular_pairs,meets,775,776,0.9987,Unordered pairs of regular streets that meet at a junction of the reference graph and are joined by at least one LightRAG relation whose two entities match the two streets (any relation description).
+meets_precision_street_relations,meets,1859,1962,0.9475,LightRAG relations whose two entities match two different corpus streets (any category) and at least one such pair of streets meets at a junction of the reference graph.
+meets_precision_regular_relations,meets,1304,1331,0.9797,"The same, restricted to relations between two regular streets."
+direction_one_way_segments,direction,869,,,"One-way segment sentences of the corpus (all 528 streets): 'Đoạn X từ A đến B: ... một chiều (xe chỉ được đi từ A về B).' Full count, no sample."
+direction_phrase_stated,direction,284,869,0.3268,"Segments whose direction phrase 'từ A về B' occurs in some entity or relation description (case-insensitive, white space collapsed)."
+direction_named_segment_one_way,direction,389,869,0.4476,"Segments with an entity named exactly 'Đoạn X từ A đến B' whose description contains 'một chiều': the name gives the order of the ends, the description says it is one-way."
+direction_recoverable,direction,461,869,0.5305,Segments recoverable by either of the two measures above.
+direction_not_recoverable,direction,408,869,0.4695,Segments recoverable by neither: the direction is not stated in the graph in either form (the segment may be absent or described without direction).
+direction_reversed_only,direction,1,869,0.0012,"Of the segments not recoverable, those for which the reversed phrase 'từ B về A' occurs although no corpus segment runs from B to A (direction stated backwards; on divided roads the reverse is another true segment and is excluded)."
+direction_relations_directed,direction,0,,,"1 if the LightRAG graph is directed, 0 if undirected: relations carry direction only in their description text."
+wards_facts_by_relation,wards,636,639,0.9953,"(street, ward) facts of the ward layer for corpus streets (the street passes through the ward) with a LightRAG relation between an entity matching the street and an entity matching the ward ('Phường W' or 'W')."
+wards_facts_by_description,wards,618,639,0.9671,The same facts where the ward's name (without 'Phường') occurs in the description of an entity matching the street.
+wards_facts_by_either,wards,639,639,1.0000,The same facts represented by a relation or a description.
+wards_relations_not_in_layer,wards,35,671,0.0522,Street-ward pairs joined by a relation that are not facts of the ward layer (the street does not pass through that ward).
+restrictions_sentence_verbatim,restrictions,6,36,0.1667,"Written turn-restriction sentences of the corpus that occur verbatim (case-insensitive, without the final full stop) in an entity or relation description."
+restrictions_clause_with_street,restrictions,17,36,0.4722,Written restriction sentences whose clause after 'ô tô' (for example 'không được rẽ trái vào đường Y') occurs in one description together with the from-street's name.

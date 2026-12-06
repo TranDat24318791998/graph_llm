@@ -5,15 +5,19 @@ from __future__ import annotations
 import json
 import re
 
+from graph_llm.evaluation.scoring import choice_label, strip_ward_prefix
 from graph_llm.schemas.prompt import AnswerPromptConfig
 from graph_llm.schemas.question import (
+    CHOICE_LABEL_PATTERN,
     Answer,
     BooleanAnswer,
+    ChoiceAnswer,
     NumberAnswer,
     Question,
     RouteAnswer,
     StreetNameAnswer,
     StreetSetAnswer,
+    WardNameAnswer,
 )
 
 JSON_OBJECT_PATTERN = re.compile(r"\{.*\}", re.DOTALL)
@@ -88,6 +92,15 @@ def parse_answer(kind: str, raw_response: str) -> Answer | None:
         if not isinstance(value, list):
             return None
         return StreetSetAnswer(street_names=[str(item).strip() for item in value])
+    if kind == "ward_name":
+        if not isinstance(value, str) or not strip_ward_prefix(value):
+            return None
+        return WardNameAnswer(ward_name=strip_ward_prefix(value))
+    if kind == "choice":
+        if not isinstance(value, str):
+            return None
+        label = choice_label(value)
+        return ChoiceAnswer(label=label) if re.fullmatch(CHOICE_LABEL_PATTERN, label) else None
     if kind == "route":
         streets = data.get("streets")
         length_m = to_number(data.get("length_m"))

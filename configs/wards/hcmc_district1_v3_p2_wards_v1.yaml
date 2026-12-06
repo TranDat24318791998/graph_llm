@@ -1,0 +1,21 @@
+# Ward layer v1 for reference graph hcmc_district1_v3_p2 (decided 2026-12-06).
+# Ward boundaries: OSM admin_level=6 relations frozen in data/raw/hcmc_district1_v3_wards/
+# (attic query at the snapshot download time). The graph itself is not changed.
+# Assignment rule: src/graph_llm/graph/ward_layer.py (module docstring).
+layer_id: hcmc_district1_v3_p2_wards_v1
+graph_version: hcmc_district1_v3_p2
+ward_area_id: hcmc_district1_v3
+boundary_tolerance_m: 3.0
+boundary_share: 0.8
+min_length_in_ward_m: 20.0
+askable_wards:
+  - {relation_id: 19260503, name: "Phường Bến Thành"}
+  - {relation_id: 19260505, name: "Phường Tân Định"}
+  - {relation_id: 19260546, name: "Phường Xuân Hòa"}
+  - {relation_id: 19260504, name: "Phường Sài Gòn"}
+  - {relation_id: 19260502, name: "Phường Cầu Ông Lãnh"}
+  - {relation_id: 19260589, name: "Phường Khánh Hội"}
+askable_reason: >-
+  Wards with at least 90% of their named drivable road length inside the study rectangle
+  (docs/notes/ward_investigation_2026-12-06.md, Sections 3 and 6); clipped wards would give
+  answers that are false for the ward as a whole.

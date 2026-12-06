@@ -113,24 +113,30 @@ def distance_and_heading_to(point: Point, polyline: Sequence[Point]) -> tuple[fl
     return best
 
 
-def classify_street_edges(
+def one_way_street_edges(edges: Sequence[EdgeRef]) -> list[EdgeRef]:
+    """Return the edges of one street whose reverse edge is not part of the street."""
+    node_pairs = {(edge.source_node_id, edge.target_node_id) for edge in edges}
+    return [edge for edge in edges if (edge.target_node_id, edge.source_node_id) not in node_pairs]
+
+
+def carriageway_partners(
     graph: RoadGraph,
     edges: Sequence[EdgeRef],
     max_separation_m: float = DEFAULT_MAX_SEPARATION_M,
-) -> dict[EdgeRef, EdgeDirection]:
-    """Label every edge of one street as two-way, divided or one-way."""
-    node_pairs = {(edge.source_node_id, edge.target_node_id) for edge in edges}
-    one_way_edges = []
-    labels: dict[EdgeRef, EdgeDirection] = {}
-    for edge in edges:
-        if (edge.target_node_id, edge.source_node_id) in node_pairs:
-            labels[edge] = EdgeDirection.TWO_WAY
-        else:
-            one_way_edges.append(edge)
+) -> dict[EdgeRef, list[EdgeRef]]:
+    """Return, for every one-way edge of one street, the opposite carriageway edges beside it.
+
+    An edge pairs with another one-way edge of the same street if the distance from
+    its midpoint to the other edge's polyline is at most ``max_separation_m`` and
+    their directions there are nearly opposite (see the module docstring for the
+    shared-node exception). An edge with at least one partner is ``DIVIDED``.
+    """
+    one_way_edges = one_way_street_edges(edges)
     polylines = {edge: edge_polyline(graph, edge) for edge in one_way_edges}
+    partners: dict[EdgeRef, list[EdgeRef]] = {}
     for edge in one_way_edges:
         middle, heading = midpoint_and_heading(polylines[edge])
-        paired = False
+        partners[edge] = []
         for other in one_way_edges:
             if other == edge:
                 continue
@@ -147,9 +153,24 @@ def classify_street_edges(
                 distance <= max_separation_m
                 and math.cos(other_heading - heading) <= OPPOSITE_COSINE
             ):
-                paired = True
-                break
-        labels[edge] = EdgeDirection.DIVIDED if paired else EdgeDirection.ONE_WAY
+                partners[edge].append(other)
+    return partners
+
+
+def classify_street_edges(
+    graph: RoadGraph,
+    edges: Sequence[EdgeRef],
+    max_separation_m: float = DEFAULT_MAX_SEPARATION_M,
+) -> dict[EdgeRef, EdgeDirection]:
+    """Label every edge of one street as two-way, divided or one-way."""
+    partners = carriageway_partners(graph, edges, max_separation_m)
+    # Two-way edges first, then one-way edges, in the order of ``edges``: the order in
+    # which labels were always stored, so sums over them stay bit-identical.
+    labels: dict[EdgeRef, EdgeDirection] = {
+        edge: EdgeDirection.TWO_WAY for edge in edges if edge not in partners
+    }
+    for edge, edge_partners in partners.items():
+        labels[edge] = EdgeDirection.DIVIDED if edge_partners else EdgeDirection.ONE_WAY
     return labels
 
 

@@ -1,0 +1,101 @@
+# Surface forms of the L1 specifications of benchmark v0.4 (docs/question_set_v0_4_design.md).
+# Written by Claude (reviewing session), 2026-12-06. Five forms per specification.
+# A form is a Vietnamese sentence with named slots. Answers are never written here:
+# they are computed by code from the specification and the slot values.
+#
+# Slot conventions:
+#   {street}, {street_a}, {street_b}: a street's display name without the word "đường"
+#       (the renderer must not produce "đường Đường Số 7"; it drops a leading "Đường").
+#   {ward}: a ward's name without the word "phường", for example "Bến Thành".
+#   {threshold_m}: a whole number of metres.
+# "Trong khu vực bản đồ" appears where the fact depends on the map's extent.
+specifications:
+  L1_is_oneway:
+    slots: [street]
+    forms:
+      - "Đường {street} có phải là đường một chiều không?"
+      - "Tôi nghe nói đường {street} là đường một chiều. Điều đó có đúng không?"
+      - "Cho tôi hỏi, đường {street} là đường một chiều phải không?"
+      - "Có đúng là trên suốt đường {street} xe chỉ được chạy theo một chiều không?"
+      - "Trên đường {street}, có phải xe chỉ được chạy theo một chiều trên toàn tuyến không?"
+
+  L1_direction_status:
+    slots: [street]
+    forms:
+      - "Đường {street} thuộc loại nào trong ba loại sau: (a) đường một chiều; (b) đường hai chiều, không có đoạn nào có dải phân cách; (c) đường hai chiều, có ít nhất một đoạn có dải phân cách?"
+      - "Hãy chọn mô tả đúng về đường {street}: (a) đường một chiều; (b) đường hai chiều, không có đoạn nào có dải phân cách; (c) đường hai chiều, có ít nhất một đoạn có dải phân cách."
+      - "Về chiều lưu thông, đường {street} là: (a) đường một chiều; (b) đường hai chiều, không có đoạn nào có dải phân cách; hay (c) đường hai chiều, có ít nhất một đoạn có dải phân cách?"
+      - "Trong ba mô tả sau, mô tả nào đúng với đường {street}? (a) đường một chiều; (b) đường hai chiều, không có đoạn nào có dải phân cách; (c) đường hai chiều, có ít nhất một đoạn có dải phân cách."
+      - "Tôi muốn biết đường {street} lưu thông thế nào. Chọn một trong ba: (a) đường một chiều; (b) đường hai chiều, không có đoạn nào có dải phân cách; (c) đường hai chiều, có ít nhất một đoạn có dải phân cách."
+
+  L1_has_divided_section:
+    slots: [street]
+    forms:
+      - "Đường {street} là đường hai chiều. Đường này có đoạn nào là đường đôi có dải phân cách ở giữa không?"
+      - "Trên đường {street} (đường hai chiều), có đoạn nào hai chiều xe chạy được tách riêng bằng dải phân cách không?"
+      - "Đường {street} cho xe chạy hai chiều. Có đoạn nào của đường này có dải phân cách giữa hai chiều không?"
+      - "Cho tôi hỏi đường {street}, một đường hai chiều, có đoạn nào là đường đôi (hai chiều tách nhau bằng dải phân cách) không?"
+      - "Đường {street} (hai chiều) có dải phân cách giữa hai chiều xe ở bất kỳ đoạn nào không?"
+
+  L1_length_value:
+    slots: [street]
+    forms:
+      - "Đường {street} dài bao nhiêu mét, tính phần nằm trong khu vực bản đồ?"
+      - "Tổng chiều dài của đường {street} trong khu vực bản đồ là bao nhiêu mét?"
+      - "Cho tôi biết chiều dài đường {street} (phần trong khu vực bản đồ), tính bằng mét."
+      - "Nếu cộng tất cả các đoạn của đường {street} nằm trong khu vực bản đồ thì đường này dài bao nhiêu mét?"
+      - "Tính theo tim đường, đường {street} dài bao nhiêu mét trong khu vực bản đồ?"
+
+  L1_length_over:
+    slots: [street, threshold_m]
+    forms:
+      - "Tổng chiều dài đường {street} trong khu vực bản đồ có lớn hơn {threshold_m} mét không?"
+      - "Đường {street} (phần trong khu vực bản đồ) có dài hơn {threshold_m} mét không?"
+      - "Có đúng là đường {street} dài trên {threshold_m} mét trong khu vực bản đồ không?"
+      - "Trong khu vực bản đồ, chiều dài của đường {street} có vượt quá {threshold_m} mét không?"
+      - "Cho tôi hỏi đường {street} trong khu vực bản đồ có dài quá {threshold_m} mét không?"
+
+  L1_longer_of_two:
+    slots: [street_a, street_b]
+    forms:
+      - "Trong khu vực bản đồ, đường nào dài hơn: đường {street_a} hay đường {street_b}?"
+      - "So sánh chiều dài trong khu vực bản đồ của đường {street_a} và đường {street_b}: đường nào dài hơn?"
+      - "Đường {street_a} và đường {street_b}, đường nào có tổng chiều dài trong khu vực bản đồ lớn hơn?"
+      - "Giữa đường {street_a} và đường {street_b}, đường nào dài hơn nếu chỉ tính phần trong khu vực bản đồ?"
+      - "Tính trong khu vực bản đồ thì đường {street_a} dài hơn hay đường {street_b} dài hơn? Hãy nêu tên đường dài hơn."
+
+  L1_ward_of_street:
+    slots: [street]
+    forms:
+      - "Đường {street} nằm trọn trong phường nào?"
+      - "Đường {street} thuộc phường nào?"
+      - "Cho tôi hỏi đường {street} nằm trọn trong phường nào?"
+      - "Toàn bộ đường {street} nằm trong một phường. Đó là phường nào?"
+      - "Cả con đường {street} đều thuộc về một phường. Phường đó tên là gì?"
+
+  L1_passes_ward:
+    slots: [street, ward]
+    forms:
+      - "Đường {street} có đi qua phường {ward} không? Đường chạy dọc ranh giới của một phường cũng tính là đi qua phường đó."
+      - "Phường {ward} có phải là một trong các phường mà đường {street} đi qua không? Đường chạy dọc ranh giới của một phường cũng tính là đi qua phường đó."
+      - "Phường {ward} có đường {street} chạy qua không? Đường chạy dọc ranh giới của một phường cũng tính là đi qua phường đó."
+      - "Cho tôi hỏi đường {street} có chạy qua phường {ward} không? Đường chạy dọc ranh giới của một phường cũng tính là đi qua phường đó."
+      - "Có đúng là đường {street} đi qua địa phận phường {ward} không? Đường chạy dọc ranh giới của một phường cũng tính là đi qua phường đó."
+
+  L1_ward_count:
+    slots: [street]
+    forms:
+      - "Trong khu vực bản đồ, đường {street} đi qua bao nhiêu phường? Đường chạy dọc ranh giới của một phường cũng tính là đi qua phường đó."
+      - "Trong khu vực bản đồ, đường {street} chạy qua địa phận của mấy phường? Đường chạy dọc ranh giới của một phường cũng tính là đi qua phường đó."
+      - "Trong khu vực bản đồ, có bao nhiêu phường có đường {street} đi qua? Đường chạy dọc ranh giới của một phường cũng tính là đi qua phường đó."
+      - "Chỉ tính phần nằm trong khu vực bản đồ, đường {street} nằm trên địa phận của bao nhiêu phường? Đường chạy dọc ranh giới hai phường thì tính là đi qua cả hai phường."
+      - "Cho tôi biết số phường mà đường {street} đi qua trong khu vực bản đồ. Đường chạy dọc ranh giới của một phường cũng tính là đi qua phường đó."
+
+  L1_is_ward_boundary:
+    slots: [street]
+    forms:
+      - "Đường {street} có đoạn nào chạy dọc theo ranh giới giữa hai phường không?"
+      - "Đường {street} có phải là ranh giới giữa hai phường ở đoạn nào đó không?"
+      - "Có đoạn nào của đường {street} mà hai bên đường thuộc hai phường khác nhau không?"
+      - "Ranh giới giữa hai phường nào đó có chạy dọc theo đường {street} không?"
+      - "Cho tôi hỏi đường {street} có đoạn nào làm ranh giới chung của hai phường không?"

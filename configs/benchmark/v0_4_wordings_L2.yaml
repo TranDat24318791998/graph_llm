@@ -1,0 +1,99 @@
+# Surface forms of the L2 specifications of benchmark v0.4 (docs/question_set_v0_4_design.md).
+# Written by Claude (reviewing session), 2026-12-06. Five forms per specification.
+# Slot conventions as in v0_4_wordings_L1.yaml, plus:
+#   {options}: four street names rendered as "đường A, đường B, đường C, đường D".
+#   {street_c}: a third street name; {place}: the full name of a square or roundabout,
+#       for example "Công trường Mê Linh".
+# "Giao với" in these questions means the two streets meet or join directly at a junction.
+# Every form that asks for a set or tests membership says that alleys and internal roads
+# do not count.
+specifications:
+  L2_neighbours:
+    slots: [street]
+    forms:
+      - "Những đường nào giao nhau hoặc nối trực tiếp với đường {street}? Không tính hẻm và đường nội bộ."
+      - "Hãy liệt kê tất cả các đường giao với đường {street}, không kể hẻm và đường nội bộ."
+      - "Đi dọc đường {street} thì gặp giao lộ với những đường nào? Không tính hẻm và đường nội bộ."
+      - "Đường {street} giao với những đường nào (không tính hẻm và đường nội bộ)?"
+      - "Cho tôi danh sách các đường giao với hoặc nối vào đường {street}, bỏ qua hẻm và đường nội bộ."
+
+  L2_do_meet:
+    slots: [street_a, street_b]
+    forms:
+      - "Đường {street_a} và đường {street_b} có giao nhau hoặc nối trực tiếp với nhau không?"
+      - "Có giao lộ nào giữa đường {street_a} và đường {street_b} không?"
+      - "Đường {street_a} có giao với đường {street_b} không?"
+      - "Cho tôi hỏi đường {street_a} với đường {street_b} có điểm giao nhau nào không?"
+      - "Hai đường {street_a} và {street_b} có gặp nhau ở giao lộ nào không?"
+
+  L2_which_meets:
+    slots: [street, options]
+    forms:
+      - "Trong bốn đường sau, đường nào giao với đường {street}: {options}?"
+      - "Chỉ một trong các đường sau giao với đường {street}: {options}. Đó là đường nào?"
+      - "Đường {street} giao với đường nào trong số: {options}?"
+      - "Xét bốn lựa chọn: {options}. Đường nào trong số đó có giao lộ với đường {street}?"
+      - "Hãy chọn đường giao với đường {street} trong bốn đường sau: {options}."
+
+  L2_which_not_meets:
+    slots: [street, options]
+    forms:
+      - "Trong bốn đường sau, đường nào không giao với đường {street}: {options}?"
+      - "Ba trong bốn đường sau giao với đường {street}: {options}. Đường nào không giao với đường {street}?"
+      - "Đường {street} không giao với đường nào trong số: {options}?"
+      - "Xét bốn lựa chọn: {options}. Đường nào trong số đó không có giao lộ với đường {street}?"
+      - "Hãy chọn đường không giao với đường {street} trong bốn đường sau: {options}."
+
+  L2_streets_at_junction:
+    slots: [street_a, street_b]
+    forms:
+      - "Tại giao lộ giữa đường {street_a} và đường {street_b}, còn có những đường nào khác cùng gặp nhau ở đó? Không tính hẻm và đường nội bộ."
+      - "Ngoài đường {street_a} và đường {street_b}, những đường nào khác cũng đi qua hoặc bắt đầu từ giao lộ của hai đường này? Không tính hẻm và đường nội bộ."
+      - "Giao lộ giữa đường {street_a} và đường {street_b} còn là nơi gặp nhau của những đường nào nữa (không tính hẻm và đường nội bộ)?"
+      - "Hãy liệt kê các đường cùng đổ về giao lộ giữa đường {street_a} và đường {street_b}, ngoài hai đường này. Bỏ qua hẻm và đường nội bộ."
+      - "Ở giao lộ giữa đường {street_a} và đường {street_b}, ngoài hai đường này còn những đường nào khác gặp nhau tại đó? Không tính hẻm và đường nội bộ."
+
+  L2_streets_at_place:
+    slots: [place]
+    forms:
+      - "Những đường nào gặp nhau tại {place}? Không tính hẻm và đường nội bộ."
+      - "Hãy liệt kê các đường đổ về {place}, không kể hẻm và đường nội bộ."
+      - "{place} là nơi giao nhau của những đường nào (không tính hẻm và đường nội bộ)?"
+      - "Những đường nào dẫn đến {place}? Không tính hẻm và đường nội bộ."
+      - "Cho tôi biết tên các đường nối vào {place}, bỏ qua hẻm và đường nội bộ."
+
+  L2_common_neighbours:
+    slots: [street_a, street_b]
+    forms:
+      - "Những đường nào giao với cả đường {street_a} và đường {street_b}? Không tính hẻm và đường nội bộ."
+      - "Hãy liệt kê các đường vừa giao với đường {street_a} vừa giao với đường {street_b}, không kể hẻm và đường nội bộ."
+      - "Đường {street_a} và đường {street_b} không giao nhau. Những đường nào nối hai đường này, tức là giao với cả hai? Không tính hẻm và đường nội bộ."
+      - "Có những đường nào giao với cả đường {street_a} lẫn đường {street_b} (không tính hẻm và đường nội bộ)?"
+      - "Tìm các đường có giao lộ với đường {street_a} và cũng có giao lộ với đường {street_b}. Bỏ qua hẻm và đường nội bộ."
+
+  L2_oneway_neighbours:
+    slots: [street]
+    forms:
+      - "Trong các đường giao với đường {street}, những đường nào là đường một chiều trên toàn tuyến? Không tính hẻm và đường nội bộ."
+      - "Hãy liệt kê các đường một chiều trên toàn tuyến có giao lộ với đường {street}, không kể hẻm và đường nội bộ."
+      - "Đường {street} giao với những đường một chiều nào? Chỉ tính đường một chiều trên toàn tuyến, không tính hẻm và đường nội bộ."
+      - "Những đường nào vừa giao với đường {street} vừa là đường một chiều suốt tuyến (không tính hẻm và đường nội bộ)?"
+      - "Đi dọc đường {street}, tôi sẽ gặp giao lộ với những đường một chiều nào? Chỉ kể các đường một chiều trên toàn tuyến, bỏ qua hẻm và đường nội bộ."
+
+  L2_neighbours_in_ward:
+    slots: [street, ward]
+    forms:
+      - "Trong các đường đi qua phường {ward}, những đường nào giao với đường {street}? Không tính hẻm và đường nội bộ. Đường chạy dọc ranh giới của một phường cũng tính là đi qua phường đó."
+      - "Hãy liệt kê các đường giao với đường {street} và có đi qua phường {ward}, không kể hẻm và đường nội bộ. Đường chạy dọc ranh giới của một phường cũng tính là đi qua phường đó."
+      - "Đường {street} giao với những đường nào có đi qua phường {ward} (không tính hẻm và đường nội bộ)? Đường chạy dọc ranh giới của một phường cũng tính là đi qua phường đó."
+      - "Những đường nào vừa có giao lộ với đường {street} vừa đi qua địa phận phường {ward}? Bỏ qua hẻm và đường nội bộ. Đường chạy dọc ranh giới của một phường cũng tính là đi qua phường đó."
+      - "Chỉ xét các đường đi qua phường {ward}: những đường nào trong số đó giao với đường {street}? Không tính hẻm và đường nội bộ. Đường chạy dọc ranh giới của một phường cũng tính là đi qua phường đó."
+
+  L2_meets_all:
+    slots: [street, street_a, street_b, street_c]
+    forms:
+      - "Đường {street} có giao với cả ba đường sau không: đường {street_a}, đường {street_b} và đường {street_c}?"
+      - "Có đúng là đường {street} có giao lộ với từng đường trong ba đường sau: đường {street_a}, đường {street_b}, đường {street_c} không?"
+      - "Đường {street_a}, đường {street_b} và đường {street_c} có đều giao với đường {street} không?"
+      - "Đi dọc đường {street}, tôi có gặp giao lộ với đủ cả ba đường sau không: đường {street_a}, đường {street_b} và đường {street_c}?"
+      - "Cho tôi hỏi đường {street} có giao với tất cả các đường sau không: đường {street_a}, đường {street_b}, đường {street_c}?"

@@ -71,16 +71,22 @@ def request_key(payload: dict[str, object]) -> str:
     ).hexdigest()
 
 
+def endpoint_api_key(config: LLMEndpointConfig) -> str:
+    """Return the API key of an endpoint from its environment variable, or "unused"."""
+    return os.environ.get(config.api_key_env, "unused") if config.api_key_env else "unused"
+
+
 class LLMClient:
     """Chat and embedding calls against one configured endpoint."""
 
     def __init__(self, config: LLMEndpointConfig, cache_path: Path = DEFAULT_CACHE_PATH) -> None:
         """Create the client. The API key, if any, is read from the configured variable."""
-        api_key = os.environ.get(config.api_key_env, "unused") if config.api_key_env else "unused"
+        api_key = endpoint_api_key(config)
         self.config = config
         self._client = OpenAI(
             base_url=config.base_url, api_key=api_key, timeout=config.timeout_s, max_retries=2
         )
+        self.cache_path = cache_path
         self._cache = ResponseCache(cache_path)
 
     def chat(self, messages: list[dict[str, str]], max_tokens: int | None = None) -> ChatResult:

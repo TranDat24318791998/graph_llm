@@ -1,0 +1,115 @@
+# Surface forms of the L5 specifications of benchmark v0.4 (docs/question_set_v0_4_design.md).
+# Written by Claude (reviewing session), 2026-12-06. Five forms per specification.
+# Slot conventions as in v0_4_wordings_L1.yaml and v0_4_wordings_L2.yaml, plus:
+#   {ward}, {ward_a}, {ward_b}, {ward_c}: ward names without the word "phường".
+#   {direction_class}: one of "đường một chiều trên toàn tuyến", "đường hai chiều trên toàn
+#       tuyến (kể cả đường đôi có dải phân cách)", "đường hai chiều có ít nhất một đoạn có dải phân cách".
+#   {measure}: one of "nhiều đường một chiều trên toàn tuyến hơn", "nhiều đường hơn",
+#       "tổng chiều dài đường lớn hơn" (two wards); for three wards the renderer uses
+#       {measure_most}: "nhiều đường một chiều trên toàn tuyến nhất", "nhiều đường nhất",
+#       "tổng chiều dài đường lớn nhất".
+#   {longest_class}: "đường" or "đường một chiều trên toàn tuyến".
+# Ward membership is always stated with one of two fixed phrases:
+#   "nằm trọn trong phường P": the street passes through no other ward;
+#   "đi qua phường P": at least part of the street is in P; a street along the boundary of
+#       two wards passes through both.
+# Every form says that alleys and internal roads do not count.
+specifications:
+  L5_count_by_direction:
+    slots: [ward, direction_class]
+    forms:
+      - "Trong các đường nằm trọn trong phường {ward}, có bao nhiêu {direction_class}? Không tính hẻm và đường nội bộ."
+      - "Phường {ward} có bao nhiêu {direction_class}, nếu chỉ tính các đường nằm trọn trong phường và không tính hẻm, đường nội bộ?"
+      - "Hãy đếm số {direction_class} trong các đường nằm trọn trong phường {ward}. Bỏ qua hẻm và đường nội bộ."
+      - "Chỉ xét các đường nằm trọn trong phường {ward} (không tính hẻm và đường nội bộ): trong đó có mấy {direction_class}?"
+      - "Cho tôi biết số {direction_class} nằm trọn trong phường {ward}, không kể hẻm và đường nội bộ."
+
+  L5_count_longer_than:
+    slots: [ward, threshold_m]
+    forms:
+      - "Trong các đường nằm trọn trong phường {ward}, có bao nhiêu đường dài hơn {threshold_m} mét? Không tính hẻm và đường nội bộ."
+      - "Phường {ward} có bao nhiêu đường dài trên {threshold_m} mét, nếu chỉ tính các đường nằm trọn trong phường và không tính hẻm, đường nội bộ?"
+      - "Hãy đếm số đường nằm trọn trong phường {ward} có chiều dài lớn hơn {threshold_m} mét. Bỏ qua hẻm và đường nội bộ."
+      - "Chỉ xét các đường nằm trọn trong phường {ward} (không tính hẻm và đường nội bộ): có mấy đường dài quá {threshold_m} mét?"
+      - "Có bao nhiêu đường vừa nằm trọn trong phường {ward} vừa dài hơn {threshold_m} mét, không kể hẻm và đường nội bộ?"
+
+  L5_count_in_ward_meeting:
+    slots: [ward, street]
+    forms:
+      - "Trong các đường đi qua phường {ward}, có bao nhiêu đường giao với đường {street}? Không tính hẻm, đường nội bộ và chính đường {street}. Đường chạy dọc ranh giới của một phường cũng tính là đi qua phường đó."
+      - "Có bao nhiêu đường vừa đi qua phường {ward} vừa giao với đường {street}? Không tính hẻm, đường nội bộ và chính đường {street}. Đường chạy dọc ranh giới của một phường cũng tính là đi qua phường đó."
+      - "Hãy đếm số đường đi qua phường {ward} và có giao lộ với đường {street}. Bỏ qua hẻm, đường nội bộ và chính đường {street}. Đường chạy dọc ranh giới của một phường cũng tính là đi qua phường đó."
+      - "Đường {street} giao với bao nhiêu đường có đi qua phường {ward} (không tính hẻm, đường nội bộ và chính đường {street})? Đường chạy dọc ranh giới của một phường cũng tính là đi qua phường đó."
+      - "Chỉ xét các đường đi qua phường {ward}, không tính hẻm, đường nội bộ và chính đường {street}: có mấy đường giao với đường {street}? Đường chạy dọc ranh giới của một phường cũng tính là đi qua phường đó."
+
+  L5_compare_wards:
+    slots: [ward_a, ward_b, measure]
+    forms:
+      - "Chỉ tính các đường nằm trọn trong từng phường, không tính hẻm và đường nội bộ: phường nào có {measure}, phường {ward_a} hay phường {ward_b}?"
+      - "Giữa phường {ward_a} và phường {ward_b}, phường nào có {measure}? Chỉ tính các đường nằm trọn trong từng phường, không tính hẻm và đường nội bộ."
+      - "So sánh phường {ward_a} với phường {ward_b}: phường nào có {measure}, nếu chỉ tính các đường nằm trọn trong từng phường và bỏ qua hẻm, đường nội bộ?"
+      - "Phường {ward_a} hay phường {ward_b} có {measure}? Chỉ xét các đường nằm trọn trong mỗi phường, không kể hẻm và đường nội bộ."
+      - "Xét các đường nằm trọn trong phường {ward_a} và các đường nằm trọn trong phường {ward_b} (không tính hẻm và đường nội bộ). Phường nào có {measure}?"
+
+  L5_ward_with_most:
+    slots: [ward_a, ward_b, ward_c, measure_most]
+    forms:
+      - "Trong ba phường {ward_a}, {ward_b} và {ward_c}, phường nào có {measure_most}? Chỉ tính các đường nằm trọn trong từng phường, không tính hẻm và đường nội bộ."
+      - "Chỉ tính các đường nằm trọn trong từng phường, không tính hẻm và đường nội bộ: trong ba phường {ward_a}, {ward_b}, {ward_c}, phường nào có {measure_most}?"
+      - "So sánh ba phường {ward_a}, {ward_b} và {ward_c}: phường nào có {measure_most}, nếu chỉ tính các đường nằm trọn trong từng phường và bỏ qua hẻm, đường nội bộ?"
+      - "Phường nào có {measure_most} trong số các phường {ward_a}, {ward_b}, {ward_c}? Chỉ xét các đường nằm trọn trong mỗi phường, không kể hẻm và đường nội bộ."
+      - "Xét các đường nằm trọn trong từng phường {ward_a}, {ward_b} và {ward_c} (không tính hẻm và đường nội bộ). Phường nào có {measure_most}?"
+
+  L5_shared_by_wards:
+    slots: [ward_a, ward_b]
+    forms:
+      - "Những đường nào đi qua cả phường {ward_a} và phường {ward_b}? Không tính hẻm và đường nội bộ. Đường chạy dọc ranh giới của một phường cũng tính là đi qua phường đó."
+      - "Hãy liệt kê các đường vừa đi qua phường {ward_a} vừa đi qua phường {ward_b}, kể cả đường chạy dọc ranh giới hai phường. Không tính hẻm và đường nội bộ."
+      - "Phường {ward_a} và phường {ward_b} có chung những đường nào, tức là những đường đi qua cả hai phường? Không tính hẻm và đường nội bộ. Đường chạy dọc ranh giới của một phường cũng tính là đi qua phường đó."
+      - "Có những đường nào nằm trên địa phận của cả phường {ward_a} lẫn phường {ward_b} (không tính hẻm và đường nội bộ)? Đường chạy dọc ranh giới của một phường cũng tính là đi qua phường đó."
+      - "Cho tôi danh sách các đường đi qua cả hai phường {ward_a} và {ward_b}, bỏ qua hẻm và đường nội bộ. Đường chạy dọc ranh giới của một phường cũng tính là đi qua phường đó."
+
+  L5_longest_in_ward:
+    slots: [ward, longest_class]
+    forms:
+      - "Trong các {longest_class} nằm trọn trong phường {ward}, đường nào dài nhất? Không tính hẻm và đường nội bộ."
+      - "Chỉ xét các {longest_class} nằm trọn trong phường {ward}, không tính hẻm và đường nội bộ: đường nào có chiều dài lớn nhất?"
+      - "Hãy cho biết tên con đường dài nhất trong các {longest_class} nằm trọn trong phường {ward}. Bỏ qua hẻm và đường nội bộ."
+      - "Phường {ward}: trong các {longest_class} nằm trọn trong phường (không tính hẻm và đường nội bộ), đường nào dài nhất?"
+      - "Con đường dài nhất trong số các {longest_class} nằm trọn trong phường {ward} là đường nào, không kể hẻm và đường nội bộ?"
+
+  L5_total_length:
+    slots: [ward]
+    forms:
+      - "Tổng chiều dài của tất cả các đường nằm trọn trong phường {ward} là bao nhiêu mét? Không tính hẻm và đường nội bộ."
+      - "Cộng chiều dài của mọi con đường nằm trọn trong phường {ward} thì được bao nhiêu mét, không tính hẻm và đường nội bộ?"
+      - "Chỉ xét các đường nằm trọn trong phường {ward} (không tính hẻm và đường nội bộ): tổng chiều dài của chúng là bao nhiêu mét?"
+      - "Hãy tính tổng chiều dài, bằng mét, của các đường nằm trọn trong phường {ward}. Bỏ qua hẻm và đường nội bộ."
+      - "Các đường nằm trọn trong phường {ward} dài tổng cộng bao nhiêu mét, không kể hẻm và đường nội bộ?"
+
+  L5_boundary_streets:
+    slots: [ward_a, ward_b]
+    forms:
+      - "Những đường nào chạy dọc theo ranh giới giữa phường {ward_a} và phường {ward_b}? Không tính hẻm và đường nội bộ."
+      - "Ranh giới giữa phường {ward_a} và phường {ward_b} chạy dọc theo những đường nào (không tính hẻm và đường nội bộ)?"
+      - "Hãy liệt kê các đường có đoạn làm ranh giới chung của phường {ward_a} và phường {ward_b}, không kể hẻm và đường nội bộ."
+      - "Những đường nào có đoạn mà một bên là phường {ward_a}, bên kia là phường {ward_b}? Không tính hẻm và đường nội bộ."
+      - "Phường {ward_a} và phường {ward_b} được ngăn cách bởi những đường nào chạy dọc ranh giới chung? Bỏ qua hẻm và đường nội bộ."
+
+  L5_two_way_neighbours:
+    slots: [street]
+    forms:
+      - "Trong các đường giao với đường {street} (không tính hẻm và đường nội bộ), có bao nhiêu đường cho phép xe đi hai chiều trên toàn tuyến, kể cả đường đôi có dải phân cách?"
+      - "Đường {street} giao với bao nhiêu đường hai chiều trên toàn tuyến (kể cả đường đôi có dải phân cách)? Không tính hẻm và đường nội bộ."
+      - "Hãy đếm số đường hai chiều trên toàn tuyến, kể cả đường đôi có dải phân cách, trong các đường giao với đường {street}. Bỏ qua hẻm và đường nội bộ."
+      - "Có bao nhiêu đường vừa giao với đường {street} vừa cho xe chạy hai chiều trên toàn tuyến (tính cả đường đôi có dải phân cách, không tính hẻm và đường nội bộ)?"
+      - "Chỉ xét các đường giao với đường {street}, không tính hẻm và đường nội bộ: có mấy đường là đường hai chiều trên toàn tuyến, kể cả đường đôi có dải phân cách?"
+
+  L5_common_neighbour_count:
+    slots: [street_a, street_b]
+    forms:
+      - "Có bao nhiêu đường giao với cả đường {street_a} và đường {street_b}? Không tính hẻm và đường nội bộ."
+      - "Hãy đếm số đường vừa giao với đường {street_a} vừa giao với đường {street_b}, không kể hẻm và đường nội bộ."
+      - "Đường {street_a} và đường {street_b} không giao nhau. Có mấy đường giao với cả hai đường này (không tính hẻm và đường nội bộ)?"
+      - "Số đường có giao lộ với đường {street_a} và cũng có giao lộ với đường {street_b} là bao nhiêu? Bỏ qua hẻm và đường nội bộ."
+      - "Có mấy đường giao với cả đường {street_a} lẫn đường {street_b}, không tính hẻm và đường nội bộ?"

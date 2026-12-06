@@ -30,6 +30,23 @@ class ExperimentConfig(StrictModel):
     answer_llm: LLMEndpointConfig
     prompt_config_path: str
     embedding_model: str
+    embedding_llm: LLMEndpointConfig | None = Field(
+        default=None,
+        description="Embedding endpoint, when it is not the answering endpoint (EXP-004: the "
+        "CPU endpoint). None: embeddings come from answer_llm under embedding_model.",
+    )
+    llm_cache_path: str | None = Field(
+        default=None,
+        description="Response cache file of the answering client for this experiment's runs; "
+        "None uses the shared default (.cache/llm_cache.sqlite). Smoke runs always use "
+        ".cache/llm_cache_smoke.sqlite, so no full-run answer comes from a smoke call.",
+    )
+    ward_layer_id: str | None = Field(
+        default=None,
+        description="Ward layer (benchmark v0.4, EXP-004). When set, questions link streets and "
+        "wards, and M3, M3N, M3T, A1T and A1G use the v0.4 context builders; None keeps the "
+        "behaviour of EXP-001 to EXP-003.",
+    )
     context_budget_characters: int = Field(
         gt=0, description="Upper bound on the context length, the same for every representation."
     )

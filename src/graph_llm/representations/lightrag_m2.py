@@ -14,6 +14,8 @@ description text. Keyword extraction at query time calls the LLM once.
 from __future__ import annotations
 
 import asyncio
+import shutil
+import tempfile
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -25,12 +27,15 @@ from lightrag import LightRAG, QueryParam
 from lightrag.utils import EmbeddingFunc
 from openai import AsyncOpenAI
 
+from graph_llm.llm.client import endpoint_api_key
 from graph_llm.schemas.llm import LLMEndpointConfig
 
 PACK_CHARACTER_LIMIT = 3000
 EMBEDDING_DIMENSION = 1024
 EMBEDDING_MAX_TOKENS = 8192
 LANGUAGE = "Vietnamese"
+# Concurrent LLM requests LightRAG may make (also the cap for the shared server).
+LLM_MAX_ASYNC = 4
 
 
 def pack_documents(
@@ -77,7 +82,9 @@ class CostLog:
 
 def make_llm_function(config: LLMEndpointConfig, cost_log: CostLog) -> Any:
     """Return an async LLM function with the signature LightRAG expects."""
-    client = AsyncOpenAI(base_url=config.base_url, api_key="unused", timeout=config.timeout_s)
+    client = AsyncOpenAI(
+        base_url=config.base_url, api_key=endpoint_api_key(config), timeout=config.timeout_s
+    )
 
     async def llm_function(
         prompt: str,
@@ -114,9 +121,16 @@ def make_llm_function(config: LLMEndpointConfig, cost_log: CostLog) -> Any:
     return llm_function
 
 
-def make_embedding_function(config: LLMEndpointConfig, model: str) -> EmbeddingFunc:
-    """Return the bge-m3 embedding function, served by the same endpoint."""
-    client = AsyncOpenAI(base_url=config.base_url, api_key="unused", timeout=config.timeout_s)
+def make_embedding_function(config: LLMEndpointConfig) -> EmbeddingFunc:
+    """Return the bge-m3 embedding function of an embedding endpoint (its own config).
+
+    The served model name is ``config.model`` (bge-m3 on Ollama or vLLM, bge-m3-cpu on
+    the CPU endpoint), so the backend shows in the index manifest.
+    """
+    client = AsyncOpenAI(
+        base_url=config.base_url, api_key=endpoint_api_key(config), timeout=config.timeout_s
+    )
+    model = config.model
 
     async def embed(texts: list[str], **kwargs: Any) -> npt.NDArray[np.float32]:
         response = await client.embeddings.create(model=model, input=texts)
@@ -133,19 +147,19 @@ def make_embedding_function(config: LLMEndpointConfig, model: str) -> EmbeddingF
 def create_lightrag(
     working_directory: Path,
     llm_config: LLMEndpointConfig,
-    embedding_model: str,
+    embedding_config: LLMEndpointConfig,
     cost_log: CostLog,
     use_cache: bool,
 ) -> LightRAG:
-    """Create a LightRAG instance on a working directory."""
+    """Create a LightRAG instance on a working directory with its LLM and embedding endpoints."""
     return LightRAG(
         working_dir=str(working_directory),
         llm_model_func=make_llm_function(llm_config, cost_log),
         llm_model_name=llm_config.model,
-        embedding_func=make_embedding_function(llm_config, embedding_model),
+        embedding_func=make_embedding_function(embedding_config),
         addon_params={"language": LANGUAGE},
         entity_extract_max_gleaning=0,
-        llm_model_max_async=4,
+        llm_model_max_async=LLM_MAX_ASYNC,
         default_llm_timeout=int(llm_config.timeout_s),
         enable_llm_cache=use_cache,
         enable_llm_cache_for_entity_extract=use_cache,
@@ -155,13 +169,13 @@ def create_lightrag(
 async def build_index(
     working_directory: Path,
     llm_config: LLMEndpointConfig,
-    embedding_model: str,
+    embedding_config: LLMEndpointConfig,
     document_ids: list[str],
     texts: list[str],
     cost_log: CostLog,
 ) -> None:
     """Insert all documents into a new LightRAG working directory."""
-    rag = create_lightrag(working_directory, llm_config, embedding_model, cost_log, use_cache=True)
+    rag = create_lightrag(working_directory, llm_config, embedding_config, cost_log, use_cache=True)
     await rag.initialize_storages()
     try:
         await rag.ainsert(
@@ -190,15 +204,25 @@ class LightRAGRetriever:
         self,
         working_directory: Path,
         llm_config: LLMEndpointConfig,
-        embedding_model: str,
+        embedding_config: LLMEndpointConfig,
         settings: LightRAGQuerySettings,
     ) -> None:
-        """Open the index; query-time LLM calls (keyword extraction) use ``llm_config``."""
+        """Open a copy of the index for querying.
+
+        Keyword extraction uses ``llm_config``, embeddings ``embedding_config``. LightRAG
+        writes lock and workspace files into the directory it opens, so the frozen index
+        is copied to a temporary directory and only the copy is opened; ``close`` removes
+        it. The embedding endpoint must serve the same embedding model the index was built
+        with.
+        """
         self.cost_log = CostLog()
         self.settings = settings
+        self._copy_root = Path(tempfile.mkdtemp(prefix="lightrag_query_"))
+        working_copy = self._copy_root / working_directory.name
+        shutil.copytree(working_directory, working_copy)
         self._loop = asyncio.new_event_loop()
         self._rag = create_lightrag(
-            working_directory, llm_config, embedding_model, self.cost_log, use_cache=False
+            working_copy, llm_config, embedding_config, self.cost_log, use_cache=False
         )
         self._loop.run_until_complete(self._rag.initialize_storages())
 
@@ -220,6 +244,42 @@ class LightRAGRetriever:
         return str(result["llm_response"]["content"])
 
     def close(self) -> None:
-        """Flush and close the index."""
+        """Close the index copy and remove it."""
         self._loop.run_until_complete(self._rag.finalize_storages())
         self._loop.close()
+        shutil.rmtree(self._copy_root)
+
+
+def index_manifest(
+    index_id: str,
+    corpus_id: str,
+    llm_config: LLMEndpointConfig,
+    embedding_config: LLMEndpointConfig,
+    pack_count: int,
+    created_at: str,
+    wall_clock_seconds: float,
+    cost_log: CostLog,
+) -> dict[str, object]:
+    """Return the index manifest: endpoints (no API key, only its variable name), packs and cost.
+
+    Indexes built before the embedding endpoint had its own config have only
+    ``embedding_model``; they load as before.
+    """
+    return {
+        "index_id": index_id,
+        "corpus_id": corpus_id,
+        "llm_config": llm_config.model_dump(),
+        "embedding_config": embedding_config.model_dump(),
+        "embedding_model": embedding_config.model,
+        "entity_extract_max_gleaning": 0,
+        "llm_model_max_async": LLM_MAX_ASYNC,
+        "pack_character_limit": PACK_CHARACTER_LIMIT,
+        "document_packs": pack_count,
+        "created_at": created_at,
+        "wall_clock_seconds": wall_clock_seconds,
+        "llm_calls": cost_log.calls,
+        "llm_prompt_tokens": cost_log.prompt_tokens,
+        "llm_completion_tokens": cost_log.completion_tokens,
+        "llm_seconds": cost_log.seconds,
+        "llm_failures": list(cost_log.failures),
+    }

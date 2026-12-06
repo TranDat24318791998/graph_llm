@@ -1,0 +1,16 @@
+# The shared vLLM server (Qwen3-32B, fp8, 32,768-token context; client use only) for
+# LightRAG entity extraction in EXP-004. Same endpoint and model as
+# vllm_server_qwen3_32b.yaml, but with a larger output limit: extraction answers average
+# about 1,160 tokens per call (text_v1 index), so the answering limit of 1,024 would cut
+# them, and the first text_v3 build (2026-12-06, stopped) showed that 4,096 also cuts the
+# densest chunks (long streets: answers of about 11,500 characters ended mid-record).
+# 8,192 output tokens plus a chunk and the extraction prompt (under 3,000 tokens) stay far
+# below the 32,768-token context.
+# The API key is read from VLLM_API_KEY (set in the shell only).
+base_url: http://127.0.0.1:8200/v1
+model: theracore-llm
+api_key_env: VLLM_API_KEY
+temperature: 0.0
+seed: 0
+max_tokens: 8192
+timeout_s: 900.0

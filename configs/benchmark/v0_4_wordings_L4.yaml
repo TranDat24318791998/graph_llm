@@ -1,0 +1,91 @@
+# Surface forms of the L4 specifications of benchmark v0.4 (docs/question_set_v0_4_design.md).
+# Written by Claude (reviewing session), 2026-12-06. Five forms per specification.
+# Slot conventions as in v0_4_wordings_L1.yaml, plus:
+#   {start_a}, {start_b}: the two streets whose junction is the start.
+#   {end_a}, {end_b}: the two streets whose junction is the destination.
+#   {route}, {route_a}, {route_b}: a street sequence rendered as
+#       "đường A, rồi đường B, rồi đường C".
+#   {distance_m}: a whole number of metres. {street}: one street name.
+# Every form says that the route is for a car and must obey one-way streets and
+# no-turn signs ("tuân thủ đường một chiều và các biển cấm rẽ").
+specifications:
+  L4_route_and_length:
+    slots: [start_a, start_b, end_a, end_b]
+    forms:
+      - "Tìm tuyến đường ngắn nhất cho ô tô, tuân thủ đường một chiều và các biển cấm rẽ, đi từ giao lộ đường {start_a} và đường {start_b} đến giao lộ đường {end_a} và đường {end_b}. Cho biết thứ tự các đường xe chạy trên và tổng chiều dài tuyến đường tính bằng mét."
+      - "Ô tô cần đi từ giao lộ {start_a} – {start_b} đến giao lộ {end_a} – {end_b} theo đường ngắn nhất, tuân thủ đường một chiều và các biển cấm rẽ. Xe lần lượt chạy trên những đường nào và tổng cộng bao nhiêu mét?"
+      - "Tôi lái ô tô từ chỗ đường {start_a} gặp đường {start_b} đến chỗ đường {end_a} gặp đường {end_b}. Hãy chỉ đường ngắn nhất mà vẫn tuân thủ đường một chiều và các biển cấm rẽ: nêu thứ tự các đường và tổng chiều dài bằng mét."
+      - "Lộ trình ngắn nhất cho ô tô từ giao lộ giữa đường {start_a} và đường {start_b} tới giao lộ giữa đường {end_a} và đường {end_b}, tuân thủ đường một chiều và các biển cấm rẽ, lần lượt chạy trên các đường nào, và dài bao nhiêu mét?"
+      - "Hãy cho biết tuyến ngắn nhất mà ô tô đi được, tuân thủ đường một chiều và các biển cấm rẽ, từ giao lộ {start_a} – {start_b} đến giao lộ {end_a} – {end_b}: danh sách các đường theo thứ tự đi và tổng chiều dài tính bằng mét."
+
+  L4_route_length:
+    slots: [start_a, start_b, end_a, end_b]
+    forms:
+      - "Tuyến đường ngắn nhất cho ô tô, tuân thủ đường một chiều và các biển cấm rẽ, từ giao lộ đường {start_a} và đường {start_b} đến giao lộ đường {end_a} và đường {end_b} dài bao nhiêu mét?"
+      - "Ô tô đi từ giao lộ {start_a} – {start_b} đến giao lộ {end_a} – {end_b} theo đường ngắn nhất, tuân thủ đường một chiều và các biển cấm rẽ, thì phải đi bao nhiêu mét?"
+      - "Tôi lái ô tô từ chỗ đường {start_a} gặp đường {start_b} đến chỗ đường {end_a} gặp đường {end_b}. Quãng đường ngắn nhất, tuân thủ đường một chiều và các biển cấm rẽ, là bao nhiêu mét?"
+      - "Khoảng cách lái xe ngắn nhất, tuân thủ đường một chiều và các biển cấm rẽ, từ giao lộ giữa đường {start_a} và đường {start_b} tới giao lộ giữa đường {end_a} và đường {end_b} là bao nhiêu mét?"
+      - "Tính bằng mét, lộ trình ngắn nhất cho ô tô từ giao lộ {start_a} – {start_b} đến giao lộ {end_a} – {end_b}, tuân thủ đường một chiều và các biển cấm rẽ, dài bao nhiêu?"
+
+  L4_first_turn:
+    slots: [start_a, start_b, end_a, end_b]
+    forms:
+      - "Ô tô đi theo tuyến ngắn nhất, tuân thủ đường một chiều và các biển cấm rẽ, từ giao lộ đường {start_a} và đường {start_b} đến giao lộ đường {end_a} và đường {end_b}. Sau con đường xuất phát, đường đầu tiên xe chuyển sang là đường nào?"
+      - "Trên lộ trình ngắn nhất cho ô tô từ giao lộ {start_a} – {start_b} đến giao lộ {end_a} – {end_b}, tuân thủ đường một chiều và các biển cấm rẽ, đường thứ hai xe đi vào là đường nào?"
+      - "Tôi lái ô tô từ chỗ đường {start_a} gặp đường {start_b} đến chỗ đường {end_a} gặp đường {end_b} theo đường ngắn nhất, tuân thủ đường một chiều và các biển cấm rẽ. Lần chuyển đường đầu tiên, tôi chuyển sang đường nào?"
+      - "Xét tuyến ngắn nhất cho ô tô, tuân thủ đường một chiều và các biển cấm rẽ, từ giao lộ giữa đường {start_a} và đường {start_b} tới giao lộ giữa đường {end_a} và đường {end_b}. Xe rời con đường đầu tiên để chuyển sang đường nào?"
+      - "Theo lộ trình ngắn nhất (tuân thủ đường một chiều và các biển cấm rẽ) từ giao lộ {start_a} – {start_b} đến giao lộ {end_a} – {end_b}, ô tô đi hết đoạn trên con đường đầu tiên rồi chuyển sang đường nào?"
+
+  L4_street_count:
+    slots: [start_a, start_b, end_a, end_b]
+    forms:
+      - "Tuyến đường ngắn nhất cho ô tô, tuân thủ đường một chiều và các biển cấm rẽ, từ giao lộ đường {start_a} và đường {start_b} đến giao lộ đường {end_a} và đường {end_b} lần lượt chạy trên tất cả bao nhiêu con đường (tính cả đường đầu và đường cuối, không tính các đường chỉ băng ngang qua)?"
+      - "Ô tô đi từ giao lộ {start_a} – {start_b} đến giao lộ {end_a} – {end_b} theo đường ngắn nhất, tuân thủ đường một chiều và các biển cấm rẽ. Tính cả đường đầu và đường cuối, xe chạy trên bao nhiêu con đường khác nhau?"
+      - "Tôi lái ô tô từ chỗ đường {start_a} gặp đường {start_b} đến chỗ đường {end_a} gặp đường {end_b} theo đường ngắn nhất, tuân thủ đường một chiều và các biển cấm rẽ. Lộ trình đó gồm mấy con đường?"
+      - "Lộ trình ngắn nhất cho ô tô, tuân thủ đường một chiều và các biển cấm rẽ, từ giao lộ giữa đường {start_a} và đường {start_b} tới giao lộ giữa đường {end_a} và đường {end_b} gồm bao nhiêu con đường nối tiếp nhau?"
+      - "Hãy đếm số con đường mà ô tô chạy trên (không tính các đường chỉ băng ngang qua) khi đi theo tuyến ngắn nhất, tuân thủ đường một chiều và các biển cấm rẽ, từ giao lộ {start_a} – {start_b} đến giao lộ {end_a} – {end_b}."
+
+  L4_is_legal:
+    slots: [start_a, start_b, end_a, end_b, route]
+    forms:
+      - "Một ô tô muốn đi từ giao lộ đường {start_a} và đường {start_b} đến giao lộ đường {end_a} và đường {end_b} bằng cách lần lượt chạy trên {route}. Có thể đi như vậy mà vẫn tuân thủ đường một chiều và các biển cấm rẽ không?"
+      - "Lộ trình sau có hợp lệ cho ô tô không, tức là không đi ngược chiều và không vi phạm biển cấm rẽ: từ giao lộ {start_a} – {start_b}, chạy lần lượt trên {route}, đến giao lộ {end_a} – {end_b}?"
+      - "Tôi định lái ô tô từ chỗ đường {start_a} gặp đường {start_b} đến chỗ đường {end_a} gặp đường {end_b}, đi theo thứ tự: {route}. Đi theo thứ tự các đường này thì có tuân thủ được đường một chiều và các biển cấm rẽ không?"
+      - "Xét lộ trình cho ô tô từ giao lộ giữa đường {start_a} và đường {start_b} tới giao lộ giữa đường {end_a} và đường {end_b}, đi lần lượt qua {route}. Lộ trình này có đi được đúng luật (đường một chiều, biển cấm rẽ) không?"
+      - "Từ giao lộ {start_a} – {start_b}, ô tô chạy theo thứ tự {route} để tới giao lộ {end_a} – {end_b}. Có phải đây là một lộ trình hợp lệ, tuân thủ đường một chiều và các biển cấm rẽ, không?"
+
+  L4_which_is_shorter:
+    slots: [start_a, start_b, end_a, end_b, route_a, route_b]
+    forms:
+      - "Ô tô đi từ giao lộ đường {start_a} và đường {start_b} đến giao lộ đường {end_a} và đường {end_b}, tuân thủ đường một chiều và các biển cấm rẽ. Có hai cách đi: (a) {route_a}; (b) {route_b}. Cách nào ngắn hơn?"
+      - "Hai lộ trình hợp lệ cho ô tô (tuân thủ đường một chiều và các biển cấm rẽ) từ giao lộ {start_a} – {start_b} đến giao lộ {end_a} – {end_b} là: (a) {route_a}; (b) {route_b}. Lộ trình nào có tổng chiều dài nhỏ hơn?"
+      - "Tôi lái ô tô từ chỗ đường {start_a} gặp đường {start_b} đến chỗ đường {end_a} gặp đường {end_b}, tuân thủ đường một chiều và các biển cấm rẽ. Tôi nên chọn cách nào để quãng đường ngắn hơn: (a) {route_a}; hay (b) {route_b}?"
+      - "So sánh hai cách đi cho ô tô, đều tuân thủ đường một chiều và các biển cấm rẽ, từ giao lộ giữa đường {start_a} và đường {start_b} tới giao lộ giữa đường {end_a} và đường {end_b}: (a) {route_a}; (b) {route_b}. Cách nào ngắn hơn?"
+      - "Từ giao lộ {start_a} – {start_b} đến giao lộ {end_a} – {end_b}, ô tô có thể đi theo (a) {route_a}, hoặc theo (b) {route_b}; cả hai đều tuân thủ đường một chiều và các biển cấm rẽ. Trong hai cách, cách nào có quãng đường ngắn hơn?"
+
+  L4_return_longer:
+    slots: [start_a, start_b, end_a, end_b]
+    forms:
+      - "Xét ô tô đi theo tuyến ngắn nhất, tuân thủ đường một chiều và các biển cấm rẽ. Tuyến đi từ giao lộ đường {start_a} và đường {start_b} đến giao lộ đường {end_a} và đường {end_b}, và tuyến về theo chiều ngược lại. Tuyến về có dài hơn tuyến đi ít nhất 20% không?"
+      - "Ô tô đi từ giao lộ {start_a} – {start_b} đến giao lộ {end_a} – {end_b} rồi quay về điểm xuất phát, mỗi lượt đều theo tuyến ngắn nhất và tuân thủ đường một chiều, các biển cấm rẽ. Lượt về có dài hơn lượt đi từ 20% trở lên không?"
+      - "Tôi lái ô tô từ chỗ đường {start_a} gặp đường {start_b} đến chỗ đường {end_a} gặp đường {end_b}, sau đó quay lại. Mỗi lượt tôi đi đường ngắn nhất, tuân thủ đường một chiều và các biển cấm rẽ. Quãng đường lượt về có dài hơn lượt đi ít nhất 20% không?"
+      - "Do đường một chiều và biển cấm rẽ, lượt đi và lượt về của ô tô có thể khác nhau. Với hai điểm là giao lộ giữa đường {start_a} và đường {start_b}, và giao lộ giữa đường {end_a} và đường {end_b}: tuyến ngắn nhất hợp lệ theo chiều từ điểm thứ hai về điểm thứ nhất có dài hơn tuyến ngắn nhất hợp lệ theo chiều từ điểm thứ nhất đến điểm thứ hai ít nhất 20% không?"
+      - "So sánh hai tuyến ngắn nhất cho ô tô, đều tuân thủ đường một chiều và các biển cấm rẽ: tuyến đi từ giao lộ {start_a} – {start_b} đến giao lộ {end_a} – {end_b}, và tuyến về từ giao lộ {end_a} – {end_b} đến giao lộ {start_a} – {start_b}. Tuyến về có dài hơn tuyến đi từ 20% trở lên không?"
+
+  L4_within_distance:
+    slots: [start_a, start_b, end_a, end_b, distance_m]
+    forms:
+      - "Ô tô có thể đi từ giao lộ đường {start_a} và đường {start_b} đến giao lộ đường {end_a} và đường {end_b}, tuân thủ đường một chiều và các biển cấm rẽ, bằng một lộ trình dài không quá {distance_m} mét không?"
+      - "Có lộ trình hợp lệ nào cho ô tô (tuân thủ đường một chiều và các biển cấm rẽ) từ giao lộ {start_a} – {start_b} đến giao lộ {end_a} – {end_b} mà dài tối đa {distance_m} mét không?"
+      - "Tôi lái ô tô từ chỗ đường {start_a} gặp đường {start_b} đến chỗ đường {end_a} gặp đường {end_b}, tuân thủ đường một chiều và các biển cấm rẽ. Tôi có thể đến nơi mà chỉ phải chạy nhiều nhất {distance_m} mét không?"
+      - "Tuyến ngắn nhất cho ô tô, tuân thủ đường một chiều và các biển cấm rẽ, từ giao lộ giữa đường {start_a} và đường {start_b} tới giao lộ giữa đường {end_a} và đường {end_b} có dài không quá {distance_m} mét không?"
+      - "Trong phạm vi {distance_m} mét đường đi, ô tô xuất phát từ giao lộ {start_a} – {start_b} có đến được giao lộ {end_a} – {end_b} mà vẫn tuân thủ đường một chiều và các biển cấm rẽ không?"
+
+  L4_route_uses_street:
+    slots: [start_a, start_b, end_a, end_b, street]
+    forms:
+      - "Tuyến đường ngắn nhất cho ô tô, tuân thủ đường một chiều và các biển cấm rẽ, từ giao lộ đường {start_a} và đường {start_b} đến giao lộ đường {end_a} và đường {end_b} có chạy trên đường {street} không?"
+      - "Ô tô đi từ giao lộ {start_a} – {start_b} đến giao lộ {end_a} – {end_b} theo đường ngắn nhất, tuân thủ đường một chiều và các biển cấm rẽ. Xe có đi một đoạn nào trên đường {street} không?"
+      - "Tôi lái ô tô từ chỗ đường {start_a} gặp đường {start_b} đến chỗ đường {end_a} gặp đường {end_b} theo đường ngắn nhất, tuân thủ đường một chiều và các biển cấm rẽ. Tôi có phải chạy trên đường {street} không? Chỉ băng ngang qua đường {street} thì không tính."
+      - "Lộ trình ngắn nhất cho ô tô, tuân thủ đường một chiều và các biển cấm rẽ, từ giao lộ giữa đường {start_a} và đường {start_b} tới giao lộ giữa đường {end_a} và đường {end_b} có gồm một đoạn trên đường {street} không?"
+      - "Đường {street} có nằm trong danh sách các đường mà ô tô chạy trên (không tính các đường chỉ băng ngang qua) khi đi theo tuyến ngắn nhất, tuân thủ đường một chiều và các biển cấm rẽ, từ giao lộ {start_a} – {start_b} đến giao lộ {end_a} – {end_b} không?"

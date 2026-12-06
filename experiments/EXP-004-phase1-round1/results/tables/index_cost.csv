@@ -1,0 +1,7 @@
+quantity,value
+wall_clock_seconds,4574.313520433847
+llm_calls,334
+llm_prompt_tokens,623961
+llm_completion_tokens,534593
+llm_seconds,13734.370528271887
+document_packs,166

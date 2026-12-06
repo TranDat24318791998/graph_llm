@@ -4,9 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository status
 
-This is a master's thesis project at an early stage. The project skeleton and the core schemas exist; the graph pipeline, question generation, representations M0-M4 and evaluation are not implemented yet.
+This is a master's thesis project. The graph pipeline (reference graph v2), question generation, representations M0-M3 with variants M3N and M3T, the run framework and scoring are implemented; M4 and the RQ4 method are not. All results so far are exploratory. The current work is Phase 1 in `plan/PLAN.md`: one complete first round on graph `hcmc_district1_v3_p2` with a 500-question set, ending in the Vietnamese report `docs/phase1_report.md`. As of 2026-12-06 that round has been run once (benchmark `v0.4`, corpus `hcmc_district1_v3_p2_text_v3`, experiment EXP-004 with levels M0, M1, M2, M3, M3N, M3T, A1T, A1G) with a substitute model, Qwen3-32B on the shared server, because the project's GPU containers could not start; the round with the planned Qwen2.5 models, the owner's review of the report and of 100 questions, and the commit are still open.
 
-- `docs/thesis_proposal.md` is the source of truth for the research design. Read it before designing or implementing anything.
+- `PROGRESS.md` is the dated record of finished work (numbers, file paths, decisions, limitations). Add an entry whenever a piece of work is finished and checked; the report is written from it.
+
+- `docs/thesis_proposal_v3.md` is the source of truth for the research design (written in Vietnamese, because it is the document submitted to the university; `docs/thesis_proposal.md` and `docs/thesis_proposal_v2.md` are superseded). Read it before designing or implementing anything.
 - `plan/PLAN.md` tracks progress: milestone status, task checklists, open questions and the decision log. Check it at the start of a session to find the current focus, and update it when a task is finished, a decision is made, or a question is resolved.
 - `docs/rq4_method_directions_survey.md` surveys candidate RQ4 method directions; read it before work that touches RQ4.
 
@@ -144,4 +146,4 @@ These come from the proposal and constrain any implementation:
 
 ## Editing the proposal
 
-`docs/thesis_proposal.md` follows conventions stated at its top: prior-work claims are cited as `[n]` against the References section, predictions are marked **Hypothesis**, and unfinalized design choices are marked **Planned**. Keep these when editing, and do not add claims about prior work without a reference.
+`docs/thesis_proposal_v3.md` follows these conventions: prior-work claims are cited as `[n]` against the reference list, predictions are stated as hypotheses ("Giả thuyết"), unfinalized design choices are marked "dự kiến", and "chưa tìm thấy" means not found within the surveyed scope. Keep these when editing, and do not add claims about prior work without a reference.

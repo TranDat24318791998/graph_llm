@@ -1,0 +1,13 @@
+# bge-m3 embeddings on the CPU (deploy/embeddings_cpu/serve.py), used while the project's
+# GPU containers cannot start (NVIDIA driver/library mismatch on the server, 2026-12-06).
+# Start it from the repository root with:
+#   CUDA_VISIBLE_DEVICES= uv run --offline --no-project --with torch==2.8.0 \
+#       --with transformers==4.57.6 python deploy/embeddings_cpu/serve.py --port 8212 --threads 16
+# The model name differs from the vLLM one ("bge-m3") on purpose, so that caches and
+# manifests show which backend produced an embedding. This endpoint serves embeddings only.
+base_url: http://127.0.0.1:8212/v1
+model: bge-m3-cpu
+temperature: 0.0
+seed: 0
+max_tokens: 1024
+timeout_s: 600.0

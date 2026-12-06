@@ -2,6 +2,8 @@
 
 from datetime import datetime
 
+from pydantic import Field
+
 from graph_llm.schemas.base import StrictModel
 from graph_llm.schemas.question import EdgeRef
 
@@ -32,7 +34,16 @@ class CorpusManifest(StrictModel):
     document_count: int
     chunk_count: int
     character_count: int
-    embedding_model: str
+    embedding_model: str = Field(
+        description="Served embedding model name; it shows the backend (bge-m3 on Ollama or "
+        "vLLM, bge-m3-cpu on the CPU endpoint)."
+    )
+    text_version: str | None = Field(
+        default=None, description="Sentence generator version (corpora from text v3 on)."
+    )
+    ward_layer_id: str | None = Field(
+        default=None, description="Ward layer the text states ward facts from (text v3 on)."
+    )
     documents_sha256: str
     chunks_sha256: str
     embeddings_sha256: str

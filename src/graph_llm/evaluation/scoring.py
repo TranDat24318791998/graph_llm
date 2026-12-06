@@ -1,6 +1,11 @@
 """Score a parsed answer against the ground truth. No LLM is involved.
 
-- Boolean, number (L1, L5) and single street name (L3): exact match.
+- Boolean and single street name: exact match.
+- Number: exact match, or within the expected answer's relative tolerance when it
+  sets one (benchmark v0.4 lengths).
+- Ward name (v0.4): same name after normalisation (case, spacing, an optional
+  leading "phường"), with a fallback that ignores diacritics, as for streets.
+- Choice (v0.4): the same option letter.
 - Street set (L2): set F1 over resolved streets; correct only when F1 is 1.
 - Route (L4): the predicted street sequence is checked on the graph. It is
   correct when a legal route exists that follows the sequence in order and is at
@@ -18,20 +23,50 @@ from graph_llm.representations.linker import StreetLinker
 from graph_llm.schemas.question import (
     Answer,
     BooleanAnswer,
+    ChoiceAnswer,
     NumberAnswer,
     Question,
     RouteAnswer,
     StreetNameAnswer,
     StreetSetAnswer,
+    WardNameAnswer,
 )
 
 ROUTE_OPTIMALITY_TOLERANCE = 0.02
 ROUTE_LENGTH_TOLERANCE = 0.10
+EXACT_NUMBER_TOLERANCE = 1e-6
+WARD_PREFIX = "phường"
 
 
 def same_street_name(predicted: str, expected: str) -> bool:
     """Return True if two names match by name key, or by ASCII key if diacritics were dropped."""
     return name_key(predicted) == name_key(expected) or ascii_key(predicted) == ascii_key(expected)
+
+
+def strip_ward_prefix(name: str) -> str:
+    """Return a ward name without a leading "phường" (any case) and surrounding spaces."""
+    cleaned = name.strip()
+    if cleaned.lower().startswith(WARD_PREFIX):
+        cleaned = cleaned[len(WARD_PREFIX) :].strip()
+    return cleaned
+
+
+def same_ward_name(predicted: str, expected: str) -> bool:
+    """Return True if two ward names match by name key, or by ASCII key without diacritics."""
+    first, second = strip_ward_prefix(predicted), strip_ward_prefix(expected)
+    return name_key(first) == name_key(second) or ascii_key(first) == ascii_key(second)
+
+
+def choice_label(raw: str) -> str:
+    """Return an option label as one lower-case letter: "(B)", "b." and " b " all give "b"."""
+    return raw.strip().lower().strip("()[]").rstrip(".").strip()
+
+
+def number_matches(predicted: float, expected: NumberAnswer) -> bool:
+    """Return True if a number is exact, or within the expected answer's relative tolerance."""
+    if expected.relative_tolerance == 0.0:
+        return abs(predicted - expected.value) < EXACT_NUMBER_TOLERANCE
+    return abs(predicted - expected.value) <= expected.relative_tolerance * abs(expected.value)
 
 
 def set_f1(predicted: list[str], expected: list[str]) -> float:
@@ -112,7 +147,11 @@ def score_answer(
     if isinstance(expected, BooleanAnswer) and isinstance(predicted, BooleanAnswer):
         correct = predicted.value == expected.value
     elif isinstance(expected, NumberAnswer) and isinstance(predicted, NumberAnswer):
-        correct = abs(predicted.value - expected.value) < 1e-6
+        correct = number_matches(predicted.value, expected)
+    elif isinstance(expected, WardNameAnswer) and isinstance(predicted, WardNameAnswer):
+        correct = same_ward_name(predicted.ward_name, expected.ward_name)
+    elif isinstance(expected, ChoiceAnswer) and isinstance(predicted, ChoiceAnswer):
+        correct = choice_label(predicted.label) == expected.label
     elif isinstance(expected, StreetNameAnswer) and isinstance(predicted, StreetNameAnswer):
         correct = same_street_name(predicted.street_name, expected.street_name)
     elif isinstance(expected, StreetSetAnswer) and isinstance(predicted, StreetSetAnswer):

@@ -1,173 +1,146 @@
 # Thesis Plan
 
-This file tracks the progress of the thesis project. The research design itself is in `docs/thesis_proposal.md`; this file only tracks what is done, what is next and what is still undecided.
+This file tracks the progress of the thesis project. The research design is in `docs/thesis_proposal_v3.md` (in Vietnamese, the version submitted to the university); this file only tracks what is done, what is next and what is still undecided. 
 
-**Last updated:** 2026-11-25
+**Last updated:** 2026-12-06
 
 ## How to maintain this file
 
 - Update the status table and the task checkboxes whenever a task is finished or its scope changes.
-- A milestone is `done` only when its exit criterion is met and the project owner has reviewed the deliverable.
+- A phase is `done` only when its exit criterion is met and the project owner has reviewed the deliverable.
 - Record every decision that shapes the project in the decision log, with its date and reason.
-- The thesis must contribute a solution, not only a comparison. RQ1-RQ3 are diagnostic; RQ4 (milestone P7) is the method contribution. Keep this in view when designing earlier milestones.
-- P5, P6 and P7 contain experiments. Each needs a protocol in `experiments/` approved by the owner before any run (see `experiments/README.md`).
+- Finished results are logged in `PROGRESS.md` (repository root) with numbers, file paths, decisions and limitations, in enough detail to write the Phase 1 report from it. This file tracks tasks and decisions; `PROGRESS.md` holds the record of what was done.
+- The thesis must contribute a solution, not only a comparison. RQ1-RQ3 are diagnostic; RQ4 (Phase 5) is the method contribution.
+- Every run before the configurations are frozen is exploratory (proposal Section 6.5). Confirmatory results come only from the test set, run once under an owner-approved protocol in `experiments/` (see `experiments/README.md`).
 
 ## Status overview
 
 Status values: `not started`, `in progress`, `in review`, `done`.
 
-| ID | Milestone | Deliverable | Needs GPU | Status |
-|---|---|---|---|---|
-| P0 | Project skeleton | Tooling, schemas, experiment workflow | No | in review |
-| P1 | OSM road graph | Cleaned graph of one district, attribute-coverage report | No | in progress |
-| P2 | Question set | Templates L1-L5, answer and evidence code, trial set of about 200 questions | Little | not started |
-| P3 | Run and evaluation framework | Cached LLM client, runner, metrics per question type | Little | not started |
-| P4 | Five representations | M0, M1, M3, M4, then M2 | Yes | not started |
-| P5 | Pilot experiment | EXP-001 on about 200 questions, to validate the design | Yes | not started |
-| P6 | Main experiment and ablations | 2,000-question benchmark, final models, A1-A4 | Yes | not started |
-| P7 | Method design and evaluation (RQ4) | A method that beats the best single representation on accuracy or cost, evaluated on the held-out test set | Yes | not started |
-| P8 | Analysis and writing | Thesis manuscript | No | not started |
+The work is organised in rounds. Phase 1 is one complete pass through the whole pipeline at small scale on the existing graph, ending in a progress report submitted to the university. Phase 2 is the full-scale study of proposal Section 10.
 
-**Current focus:** P1.
+| Phase | Deliverable | Status |
+|---|---|---|
+| 0. Project skeleton | Tooling, schemas, experiment workflow, data sync, model serving | done |
+| 1. First complete round on the existing graph | Progress report `docs/phase1_report.md`: reference graph method, 500-question set, M0-M3 with variants, metrics, result tables, preliminary conclusions (RQ1-RQ3 only) | in progress |
+| 2. Full-scale study | Thesis-scope graph, about 2,000 questions with development/test split, configuration selection, main experiment and ablations, RQ4 method, manuscript | not started |
 
-## Milestones
+**Current focus:** Phase 1. The working procedure for it is still to be agreed with the owner.
 
-### P0: Project skeleton
+## What already exists
 
-Exit criterion: the owner has reviewed the skeleton, and the first commit of it is made.
+Built during the exploratory work of November 2026. None of the accuracy numbers from it are thesis results (decision log, 2026-11-25).
 
-- [x] `uv` project with ruff, mypy strict, pytest, pre-commit
-- [x] Directory layout (`src/`, `configs/`, `scripts/`, `tests/`, `data/`, `experiments/`, `runs/`)
-- [x] Draft schemas: `Question`, `Evidence`, `Answer`, `RunManifest`, `Prediction`, `Score`
-- [x] Experiment workflow and protocol template
+| Item | State | Use in Phase 1 |
+|---|---|---|
+| Graph pipeline v2 (`graph/`): simplification without merging roads, carriageway labels, junction layer, places, frozen turn restrictions, review cards | Working, tested | Kept; described in the report |
+| Reference graph `hcmc_district1_v3_p2` (one rectangle around District 1; 2,169 nodes, 4,651 edges; 528 streets of which 299 regular; 1,247 junctions; every regular street and junction reviewed, 21 streets excluded) | Frozen | Road and street layers kept unchanged; ward membership is added in a new version |
+| Coverage survey, name normalization, map rendering | Working | Kept |
+| Question generator, benchmark v0.3 (250 questions, 7 templates) | Trial | Generator extended; v0.3 is replaced by the 500-question set |
+| Text corpus `hcmc_district1_v3_p2_text_v2` | Has a duplicated "Đường Đường" prefix; no ward information | Replaced by a new corpus version |
+| M0, M1, M3, M3N, M3T, M2 (LightRAG); runner, scoring, error stages, cost logging | Trial | Kept; A1 (oracle information) is added |
+| Runs EXP-001 and EXP-003 (Ollama, 4-bit weights) | Exploratory | Not reported; Phase 1 results come from new runs on the server |
+| vLLM serving on the server, data sync through Google Drive | Working | Kept |
+
+## Phase 1: first complete round on the existing graph
+
+**Scope agreed with the owner (2026-12-06):**
+
+- The graph extent stays as it is; ward boundaries are added so that L5 can ask about a named area.
+- 500 questions, 100 per type, with varied templates (about 10 templates per type). Question wording is written by Claude; answers and evidence are always computed from the graph by code.
+- The owner reviews 100 questions by hand; this review does not block the other work and its result is added to the report when available.
+- Methods: M0, M1, M2 (LightRAG), M3, M3N, M3T, and A1 (oracle information) as the ceiling. One configuration per method. Model: Qwen2.5-7B-Instruct on the project's vLLM. No M4, no RQ4.
+- All Phase 1 results are exploratory in the sense of proposal Section 6.5, and the report says so.
+- The report is written in Vietnamese as markdown with mermaid diagrams, follows the proposal, and cites sources to the standard of a master's thesis. The owner produces the PDF.
+
+**Exit criterion:** `docs/phase1_report.md` is complete, every number in it is generated from immutable runs or from the frozen data, and the owner has reviewed it.
+
+### 1.1 Reference graph with wards
+
+- [x] Check which ward boundaries OSM carries for the rectangle after the 2025 administrative merger; download and freeze them next to the snapshot (source, date, checksum)
+- [x] Rule for assigning a street segment to a ward (segments on a boundary, streets crossing several wards), with unit tests on hand-checked cases
+- [x] Ward membership as a separate frozen layer next to `hcmc_district1_v3_p2` (`hcmc_district1_v3_p2_wards_v2`); the graph is not rebuilt (decided 2026-12-06)
+- [ ] Map of the wards over the graph for visual checking
+- [ ] Numbers for the report: counts per road class and street category, size of the whole graph in tokens against the model context limit, review statistics, turn-restriction statistics
+
+### 1.2 Question set (500 questions)
+
+- [x] Fact inventory: the fact types the graph supports, each with a precise definition
+- [x] Template designs, about 10 per type, each with a structured question specification (type, slots, conditions) from which code computes the answer and the evidence; L1 includes non-boolean attributes; L5 asks about a named ward
+- [x] Answer, evidence and feature code for every new template, with unit tests on small hand-checked subgraphs
+- [x] Capacity table: number of valid candidates per template on this graph
+- [x] Sampling with a fixed seed: 100 per type, spread over templates, balanced answers where they would be skewed, excluded streets never asked
+- [x] Question wording written by Claude from each specification
+- [x] Automatic checks of every question: all slot names present and spelled exactly, required conditions stated, wording consistent with the specification, one unambiguous answer
+- [x] Independent second pass: a separate check that re-derives the specification from the wording alone and compares it with the stored one; disagreements are fixed or dropped and counted
+- [x] Review sheet of 100 questions (20 per type, random, fixed seed) for the owner, with the three criteria of proposal Section 6.3
+- [ ] Owner review of the 100 questions (not blocking); result added to the report
+- [x] Benchmark version frozen in `data/benchmark/` with a manifest
+
+### 1.3 Knowledge sources for the methods
+
+- [x] New text corpus version: fixes the duplicated prefix, states the ward of each street; bge-m3 embeddings from the server
+- [x] LightRAG index over the new corpus, built on the server; time and tokens logged
+- [x] M3 family: seeding from a named ward for L5, with truncation rate recorded
+- [x] A1: oracle context written from the evidence of each question
+
+### 1.4 Experiment
+
+- [x] Protocol `experiments/EXP-004-.../protocol.md`: methods and settings, model, metrics, tables, what counts as exploratory
+- [ ] Owner approval of the protocol
+- [x] Runs on the server: M0, M1, M2, M3, M3N, M3T, A1
+- [x] Result tables and error analysis generated by script from the runs
+
+### 1.5 Progress report
+
+`docs/phase1_report.md`, in Vietnamese, with the reference list of the proposal.
+
+- [x] Relation to the proposal: which research questions and sections this round covers, and what differs from the proposal
+- [x] Reference graph method: each processing step, what it does and why, scope, limits; pipeline diagram in mermaid
+- [x] Question generation method: how questions and answers are produced, why an answer is correct, the checks, the reliability evidence, limits of LLM-written questions
+- [x] Methods: what each one does and its exact setup
+- [x] Metrics
+- [x] Result tables: accuracy per method and question type, floor and ceiling, error stages, cost
+- [x] Preliminary conclusions for RQ1-RQ3 and what they imply for Phase 2
 - [ ] Owner review
-- [ ] Commit
 
-### P1: OSM road graph
+## Phase 2: full-scale study (outline)
 
-Exit criterion: a frozen, cleaned graph of the chosen area is on disk, its loading code is tested, and the coverage report is reviewed by the owner.
+Follows proposal Section 10; detailed when Phase 1 is closed.
 
-- [x] Confirm the study area and how its boundary is defined: fixed rectangle around District 1 (`configs/areas/hcmc_district1.yaml`)
-- [x] Download the area with OSMnx and freeze the snapshot in `data/raw/hcmc_district1/` with its download date and checksum (2026-11-16: 2,024 nodes, 4,448 directed edges)
-- [x] Attribute-coverage survey: `docs/reports/osm_coverage_hcmc_district1.md`
-- [x] Second snapshot `hcmc_district1_v2` downloaded on the local machine (2026-11-24); coverage report `docs/reports/osm_coverage_hcmc_district1_v2.md`
-- [x] Owner review of the coverage report (2026-11-24)
-- [x] Decide which attributes are usable for questions: `name`, `highway`, `oneway`, `length`; `lanes` only on edges that carry it; no other source and no imputation (2026-11-24)
-- [x] Decide how unnamed edges and alleys are treated: both stay in the road graph for routing; neither is asked about in Phase 1; unnamed edges are left out of route street sequences but count in route length (2026-11-24)
-- [x] Street-name normalization module `graph_llm.names.normalize`: NFC, look-alike characters, "Đường" prefix, case, ASCII lookup key
-- [x] Street model: two layers (unchanged road graph, street layer); pieces of one name joined within 200 m along the network; remaining cases decided by reviewed overrides in `configs/graphs/hcmc_district1_v2_p1.yaml`
-- [x] Road graph reduced to its largest strongly connected component (removes 50 nodes, 81 edges)
-- [x] Schema for the processed graph (`schemas/street.py`), frozen storage with checksums (`graph/processed.py`)
-- [x] Unit tests on small hand-checked subgraphs
-- [ ] Owner review of the processing config: street overrides, internal road list, alias dictionary (preview report generated, not frozen yet)
-- [ ] Freeze `hcmc_district1_v2_p1` with `scripts/build_graph.py` and commit its report `docs/reports/street_model_hcmc_district1_v2_p1.md`
-
-### P2: Question set
-
-Exit criterion: a trial set of about 200 questions (about 40 per type) exists in `data/benchmark/`, with every answer and evidence set computed by tested code.
-
-- [ ] Templates for L1-L5
-- [ ] Entity sampling on the graph
-- [ ] Answer computation per question type
-- [ ] Evidence computation per question type
-- [ ] Question features per question type (`QuestionFeatures`): hop count, computation required, dependence on edge direction, entity-linking challenges; each needs a precise definition per question type before it is computed
-- [ ] Unit tests for answer and evidence code on hand-checked subgraphs
-- [ ] LLM paraphrasing step
-- [ ] Meaning-preservation check procedure
-- [ ] Development and test split, stratified by question type and fixed once (the RQ4 method is tuned on development only)
-- [ ] Trial benchmark v0.1
-
-### P3: Run and evaluation framework
-
-Exit criterion: one command takes a config and a benchmark version and produces a complete, valid run directory with scores.
-
-- [ ] LLM client for an OpenAI-compatible endpoint, with a response cache
-- [ ] Config schema and loading
-- [ ] Runner that writes `manifest.json`, `predictions.jsonl`, `scores.jsonl`, `metrics.json`
-- [ ] Answer parsing from raw LLM output
-- [ ] Metrics: exact match (L1, L3, L5), set F1 (L2), distance tolerance and route validity, legality, optimality (L4)
-- [ ] Evidence recall and context utilization
-- [ ] Error-stage attribution
-- [ ] Cost logging: prompt tokens, latency, index-building time and tokens
-
-### P4: Five representations
-
-Exit criterion: each representation answers the trial benchmark end to end through the P3 runner.
-
-- [ ] M0: no retrieval
-- [ ] M1: street descriptions generated from the graph, with text retrieval
-- [ ] M3: k-hop subgraph serialized into the prompt
-- [ ] M4: graph tools (`shortest_path`, `neighbors`, and others)
-- [ ] M2: Graph RAG framework over the M1 text; measure indexing cost on a small subset first
-- [ ] Shared answering prompt and output format across all five
-
-### P5: Pilot experiment (EXP-001)
-
-Exit criterion: results on the trial benchmark are reviewed with the owner, and the design is either confirmed or revised.
-
-- [ ] Protocol drafted
-- [ ] Protocol approved by the owner
-- [ ] Runs completed
-- [ ] Results and notes written
-- [ ] Design review with the owner
-
-### P6: Main experiment and ablations
-
-Exit criterion: all results tables needed for RQ1-RQ3 are generated from immutable runs.
-
-- [ ] Final model selection and dedicated serving (see open questions Q2 and Q3)
-- [ ] Benchmark v1.0: about 2,000 generated questions and about 100 free-form questions
-- [ ] Human quality control on a 10 percent sample, with Cohen's kappa
-- [ ] Main experiment protocol approved, then run
-- [ ] A1: oracle information
-- [ ] A2: LLM-built graph against the OSM graph
-- [ ] A3: serialization format
-- [ ] A4: graph size
-
-### P7: Method design and evaluation (RQ4)
-
-Exit criterion: a method is evaluated once on the held-out test set against M0-M4, with a component ablation, and the result is reviewed with the owner.
-
-Candidate directions (proposal Section 5.5): A adaptive routing, B evidence-aware context construction, C verified graph construction. They are not ranked. The direction is chosen after the pilot: C if M2 makes substantial edge-direction errors on naturally written text, otherwise a narrowed A; B is a component of either, not a direction on its own.
-
-- [x] Literature survey covering all three candidate directions: `docs/rq4_method_directions_survey.md` (done by the owner, 2026-11-16; key citations still to be spot-checked against the sources)
-- [ ] Confirm the direction after the pilot (P5), based on where errors concentrate
-- [ ] Oracle-router upper bound computed from the main-experiment results
-- [ ] Method design on the development set
-- [ ] Method protocol approved by the owner
-- [ ] Evaluation on the held-out test set: accuracy and cost against M0-M4
-- [ ] Component ablation
-- [ ] Generalization check on a second district
-
-### P8: Analysis and writing
-
-- [ ] Scripts that generate every thesis table and figure from `runs/`
-- [ ] Error analysis
-- [ ] Thesis manuscript
+- Graph at the thesis scope: extent, main-road definition, review policy at scale, check against reality on 100-200 segments
+- About 2,000 questions with a development/test split by template, independent second reviewer and Cohen's kappa, about 100 free-form questions
+- Declared design space and equal tuning budget per representation; M4; HippoRAG 2
+- Decision point, main experiment on the test set, ablations A1-A4, RQ4 method, manuscript
 
 ## Open questions
 
 | ID | Question | Needed by | Status |
 |---|---|---|---|
-| Q1 | Study area: District 1 is proposed. Its boundary on OSM may have changed after the 2025 administrative merger; if so, define the area by ward boundaries or a fixed polygon. | P1 | resolved 2026-11-16: a fixed rectangle around District 1; parts of neighbouring districts are acceptable |
-| Q2 | Which 2-3 open-weight models are used for the thesis experiments? They need good Vietnamese and tool calling. | P6 | open |
-| Q3 | Dedicated model serving for the main experiment: the shared vLLM server serves other workloads and is not under our control, and the disk has about 89 GB free. | P6 | open |
-| Q4 | Which Graph RAG framework is used for M2: LightRAG, HippoRAG 2, or both? | P4 | open |
-| Q5 | When is the novelty survey for all three RQ4 candidates (A, B, C) done? Doing it early is recommended, because the result can change the benchmark design. | P2 | resolved 2026-11-16: see `docs/rq4_method_directions_survey.md` |
-| Q6 | Which RQ4 direction is pursued? Not ranked in advance; decided by the conditions in proposal Section 5.5 once the pilot results exist. | P7, after P5 | open |
-| Q7 | Is the M1 text written by templates or rewritten by an LLM into natural prose? This decides whether direction C is defensible, since extraction from regular template text may be nearly error-free. To be discussed with the supervisor. | P4 | open |
+| Q2 | Which 2-3 open-weight models are used for the thesis experiments? They need good Vietnamese and tool calling; the A1 ceiling is an input. | Phase 2 | open |
+| Q4 | M2 framework: the proposal names both LightRAG and HippoRAG 2. Is HippoRAG 2 kept? | Phase 2 | open |
+| Q6 | Which RQ4 direction is pursued? Decided at the decision point from the measured headroom. | Phase 2 | open |
+| Q7 | Is part of the M1 text rewritten by an LLM into natural prose (proposal Section 9, "if time allows")? | Phase 2 | open |
+| Q8 | Extent of the reference graph: which areas, and how large? Must allow nested steps for A4. | Phase 2 | open |
+| Q9 | Area unit for L5: wards from OSM, or fixed named polygons? | Phase 1, task 1.1 | wards (2026-12-06); fixed polygons only if OSM has no usable ward boundaries |
+| Q10 | Which `highway` classes count as main roads, and are alleys kept in the road layer for routing only or removed entirely? | Phase 2 | open |
+| Q11 | Review policy for a larger graph: full review or flagged cards plus a sample? | Phase 2 | open |
+| Q12 | Independent source for the real-world check. Google Maps content may not be used to build datasets (decision of 2026-11-24); whether a manual agreement check is permitted, or another source (street-level imagery with an open licence, field check) is used, must be settled. | Phase 2 | open |
+
+Resolved earlier: Q1 (study area for the exploratory work: a fixed rectangle around District 1), Q3 (dedicated serving: the project's own vLLM, `deploy/vllm/`), Q5 (RQ4 survey: `docs/rq4_method_directions_survey.md`).
 
 ## Risks
 
 | Risk | Mitigation |
 |---|---|
-| Heavy load on the shared vLLM server slows down other users | Use it for development and the pilot only; cache all LLM calls; set up dedicated serving before P6 |
-| Disk space limits the choice of models | Resolve Q3 before P6; download one model at a time |
-| M2 index building is expensive | Implement M2 last; measure cost on a small subset before the full build |
-| OSM attributes are incomplete for the study area | Coverage survey in P1 decides which attributes are used |
-| M4 dominates on accuracy, leaving the RQ4 method no room to improve accuracy | Target cost and latency with direction A, or the documents-only setting with direction C |
-| The RQ4 method overfits the benchmark | Development and test split fixed in P2; second district for generalization |
-| The chosen RQ4 direction is not novel | Literature survey before the design is fixed |
+| A larger extent makes the manual graph review too expensive | Decide the review policy (Q11) together with the extent (Q8) |
+| Removing alleys disconnects main roads or changes legal routes | Measure in task 1.1 before deciding Q10 |
+| No usable ward boundaries on OSM after the 2025 merger | Fixed named polygons (Q9) |
+| A weak method reflects a poor implementation | Declared design space, equal tuning budget, sensitivity (proposal Section 6.5) |
+| Small models cannot solve hard question types even with the evidence | A1 first; the ceiling decides which cells are compared and which models are used |
+| Routing has no headroom (question type decides everything, or M4 dominates on accuracy and cost) | Headroom measured at the decision point; fallback direction |
+| M2 index building is expensive | Build on the server (about 15 s per pack); measure on a subset first |
+| The shared GPU is needed by other users | Stop the project containers when idle; check GPU memory before loading |
 
 ## Decision log
 
@@ -198,3 +171,10 @@ Candidate directions (proposal Section 5.5): A adaptive routing, B evidence-awar
 | 2026-11-25 | The office server is the primary environment for all model work (index building, experiment runs, thesis results), served by the project's own vLLM (`deploy/vllm/`). The Mac is used for code and processing without a model and for trials with a local model. | A 10 percent LightRAG indexing trial on the server took about 15 s per pack (Qwen2.5-14B, bfloat16, vLLM) against about 109 s per pack on the Mac (Ollama, Q4_K_M); a full index is about 40 minutes instead of over 4 hours |
 | 2026-11-25 | Each method (M0-M3) must be shown to be well implemented before methods are compared: design choices explored on the development set, sensitivity reported, retrieval errors separated from usage errors. M4 is not needed for now. | Owner requirement: the standard reviewer question is whether a weak result reflects the limit of a method or a poor implementation of it |
 | 2026-11-25 | No further experiment is run until the research methodology of the thesis is defined and agreed. All runs so far (EXP-001, EXP-003) are exploratory. | Owner decision: without an agreed methodology the results cannot prove anything |
+| 2026-12-05 | `docs/thesis_proposal_v3.md` is the current research design; `docs/thesis_proposal.md` (v1) and `docs/thesis_proposal_v2.md` are superseded. The proposal is written in Vietnamese because it is the document submitted to the university. | v3 adds the fairness rules (Section 6.5), the development/test split for the whole thesis and the RQ4 headroom check that the methodology discussion of 2026-11-25 asked for |
+| 2026-12-05 | The plan is reorganised into the six phases of proposal Section 10. Work done in November 2026 is kept as tooling and as hypotheses; benchmark v0.3 and the runs EXP-001 and EXP-003 are not thesis results | One configuration per method, no development/test split, 7 templates, L5 not over named areas, 4-bit weights |
+| 2026-12-06 | Phase 1 is one complete round on the existing graph `hcmc_district1_v3_p2` (extent unchanged, ward boundaries added), ending in a progress report for the university. The full-scale study of the proposal is Phase 2. | Owner decision: the graph and the question set belong together, so the first round is finished on the graph that exists before anything is scaled up |
+| 2026-12-06 | Phase 1 question set: 500 questions, 100 per type, varied templates. Wording is written by Claude; answers and evidence are computed by code. The owner reviews 100 questions later; the review does not block other work. The proposal keeps its human-review and kappa procedure for the full study; the report states exactly how the Phase 1 data was produced. | Owner decision; what matters is that every question-answer pair is correct and that the procedure is described openly |
+| 2026-12-06 | Phase 1 experiment scope: M0, M1, M2 (LightRAG), M3, M3N, M3T and A1, one configuration each, Qwen2.5-7B on the project's vLLM; no M4, no RQ4; results are exploratory. | Owner decision |
+| 2026-12-06 | Phase 1 report: Vietnamese, markdown with mermaid diagrams, citations to master's-thesis standard; the owner produces the PDF. | Owner decision; the report is submitted to the university |
+| 2026-12-06 | Phase 1 working arrangement: a second Claude session (Opus 5.5) does the implementation (coding, data, experiment runs); the Fable session sets direction and reviews. The owner does not take part while they work, and the reviewing session approves protocols and deliverables in the owner's place for Phase 1. The owner reviews the final report and 100 questions afterwards. | Owner decision |

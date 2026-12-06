@@ -35,7 +35,7 @@ from graph_llm.graph.reference_graph import (
     load_reference_graph,
     load_review_log,
 )
-from graph_llm.graph.restrictions import MappingStatus, map_restriction
+from graph_llm.graph.restrictions import MappedRestriction, MappingStatus, map_restriction
 from graph_llm.graph.types import RoadGraph
 from graph_llm.questions.turns import TurnRules
 from graph_llm.schemas.junction import Junction, JunctionSettings
@@ -66,19 +66,28 @@ def haversine_m(
     return 2 * earth_radius_m * math.asin(math.sqrt(half_chord))
 
 
+def mapped_car_restrictions(
+    graph: RoadGraph, restrictions: Sequence[TurnRestriction]
+) -> list[MappedRestriction]:
+    """Return the car restrictions that map onto graph edges, in input order."""
+    mapped_list = []
+    for restriction in restrictions:
+        if not restriction.applies_to_cars:
+            continue
+        mapped = map_restriction(graph, restriction)
+        if mapped.status is MappingStatus.MAPPED:
+            mapped_list.append(mapped)
+    return mapped_list
+
+
 def car_turn_rules(
     graph: RoadGraph, restrictions: Sequence[TurnRestriction]
 ) -> tuple[TurnRules, TurnRules]:
     """Return the forbidden edge sequences for cars: (always applying, time-conditional)."""
     always = TurnRules([])
     timed = TurnRules([])
-    for restriction in restrictions:
-        if not restriction.applies_to_cars:
-            continue
-        mapped = map_restriction(graph, restriction)
-        if mapped.status is not MappingStatus.MAPPED:
-            continue
-        rules = always if restriction.is_unconditional else timed
+    for mapped in mapped_car_restrictions(graph, restrictions):
+        rules = always if mapped.restriction.is_unconditional else timed
         for sequence in mapped.forbidden_sequences:
             rules.add(sequence)
     return always, timed
@@ -101,6 +110,7 @@ class GraphView:
     excluded_ids: frozenset[str]
     always_rules: TurnRules
     timed_rules: TurnRules
+    mapped_restrictions: tuple[MappedRestriction, ...] = ()
 
     @classmethod
     def build(
@@ -134,6 +144,7 @@ class GraphView:
             for street_id in junction.street_ids:
                 junction_ids_of_street[street_id].add(junction.junction_id)
         always, timed = car_turn_rules(graph, restrictions)
+        mapped = tuple(mapped_car_restrictions(graph, restrictions))
         return cls(
             graph=graph,
             streets=streets,
@@ -148,6 +159,7 @@ class GraphView:
             excluded_ids=excluded_ids,
             always_rules=always,
             timed_rules=timed,
+            mapped_restrictions=mapped,
         )
 
     @classmethod

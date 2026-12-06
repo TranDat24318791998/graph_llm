@@ -1,0 +1,108 @@
+# Surface forms of the L3 specifications of benchmark v0.4 (docs/question_set_v0_4_design.md).
+# Written by Claude (reviewing session), 2026-12-06. Five forms per specification.
+# Slot conventions as in v0_4_wordings_L1.yaml, plus:
+#   {oneway_street}: a street that is one-way along its whole length.
+#   {street}: in L3_next_on_twoway, a two-way street.
+#   {street_a}, {street_b}: streets whose junctions with the main street are named.
+#   {from_street}, {approach_street}, {to_street}: see L3_turn_allowed.
+#   {turn}: "rẽ trái" or "rẽ phải".
+# "Đúng chiều" always means the legal driving direction of the one-way street.
+specifications:
+  L3_next_on_oneway:
+    slots: [street_a, oneway_street]
+    forms:
+      - "Một xe đang ở giao lộ giữa đường {street_a} và đường {oneway_street}. Đường {oneway_street} là đường một chiều. Nếu xe đi tiếp theo đường {oneway_street} đúng chiều lưu thông thì giao lộ tiếp theo xe gặp là giao lộ với đường nào? Không tính hẻm và đường nội bộ."
+      - "Đường {oneway_street} là đường một chiều. Từ giao lộ với đường {street_a}, chạy trên đường {oneway_street} theo đúng chiều thì giao lộ kế tiếp là với đường nào? Không tính hẻm và đường nội bộ."
+      - "Tôi đang ở chỗ đường {street_a} gặp đường {oneway_street} và muốn chạy dọc đường {oneway_street} (đường một chiều) theo đúng chiều. Giao lộ đầu tiên tôi gặp sau đó là giao lộ với đường nào, không tính hẻm và đường nội bộ?"
+      - "Trên đường một chiều {oneway_street}, đi đúng chiều từ giao lộ với đường {street_a}, xe sẽ gặp đường nào trước tiên? Bỏ qua hẻm và đường nội bộ."
+      - "Xuất phát từ giao lộ giữa đường {street_a} và đường {oneway_street}, đi theo đường một chiều {oneway_street} đúng chiều lưu thông. Đường tiếp theo có giao lộ với đường {oneway_street} là đường nào (không tính hẻm và đường nội bộ)?"
+
+  L3_second_next_on_oneway:
+    slots: [street_a, oneway_street]
+    forms:
+      - "Một xe đang ở giao lộ giữa đường {street_a} và đường {oneway_street}. Đường {oneway_street} là đường một chiều. Nếu xe đi tiếp theo đường {oneway_street} đúng chiều lưu thông thì giao lộ thứ hai xe đi qua, không kể giao lộ với đường {street_a}, là giao lộ với đường nào? Không tính hẻm và đường nội bộ."
+      - "Đường {oneway_street} là đường một chiều. Từ giao lộ với đường {street_a}, chạy trên đường {oneway_street} theo đúng chiều và đi qua một giao lộ, thì giao lộ tiếp theo sau đó là với đường nào? Không tính hẻm và đường nội bộ."
+      - "Tôi đang ở chỗ đường {street_a} gặp đường {oneway_street} và chạy dọc đường {oneway_street} (đường một chiều) theo đúng chiều. Không kể chỗ tôi đang đứng, giao lộ thứ hai tôi đi qua là giao lộ với đường nào, không tính hẻm và đường nội bộ?"
+      - "Trên đường một chiều {oneway_street}, đi đúng chiều từ giao lộ với đường {street_a}, sau khi qua giao lộ đầu tiên thì xe gặp giao lộ với đường nào? Bỏ qua hẻm và đường nội bộ."
+      - "Xuất phát từ giao lộ giữa đường {street_a} và đường {oneway_street}, đi theo đường một chiều {oneway_street} đúng chiều lưu thông. Không kể giao lộ xuất phát, giao lộ thứ hai xe đi qua là giao lộ với đường nào (không tính hẻm và đường nội bộ)?"
+
+  L3_previous_on_oneway:
+    slots: [street_a, oneway_street]
+    forms:
+      - "Đường {oneway_street} là đường một chiều. Một xe chạy đúng chiều trên đường {oneway_street} và vừa đến giao lộ với đường {street_a}. Giao lộ ngay trước đó mà xe đã đi qua là giao lộ với đường nào? Không tính hẻm và đường nội bộ."
+      - "Trên đường một chiều {oneway_street}, đi đúng chiều thì ngay trước khi tới giao lộ với đường {street_a}, xe đi qua giao lộ với đường nào? Không tính hẻm và đường nội bộ."
+      - "Tôi chạy dọc đường {oneway_street} (đường một chiều) theo đúng chiều và sắp đến giao lộ với đường {street_a}. Giao lộ cuối cùng tôi vừa đi qua là giao lộ với đường nào, không tính hẻm và đường nội bộ?"
+      - "Xe đi đúng chiều trên đường một chiều {oneway_street}. Đường nào có giao lộ với đường {oneway_street} nằm liền trước giao lộ với đường {street_a}? Bỏ qua hẻm và đường nội bộ."
+      - "Muốn đến giao lộ giữa đường {street_a} và đường {oneway_street} bằng cách chạy đúng chiều trên đường một chiều {oneway_street}, thì giao lộ cuối cùng phải đi qua trước khi đến nơi là giao lộ với đường nào (không tính hẻm và đường nội bộ)?"
+
+  L3_can_drive_along:
+    slots: [oneway_street, street_a, street_b]
+    forms:
+      - "Đường {oneway_street} là đường một chiều. Xe có thể chạy trên đường {oneway_street} từ giao lộ với đường {street_a} đến giao lộ với đường {street_b} mà không đi ngược chiều không?"
+      - "Trên đường một chiều {oneway_street}, có được phép chạy từ giao lộ với đường {street_a} đến giao lộ với đường {street_b} mà không rời khỏi đường {oneway_street} không?"
+      - "Tôi đang ở giao lộ giữa đường {street_a} và đường {oneway_street} và muốn đi thẳng theo đường {oneway_street} (đường một chiều) tới giao lộ với đường {street_b}, không rời khỏi đường {oneway_street}. Đi như vậy có đúng chiều không?"
+      - "Chiều lưu thông của đường một chiều {oneway_street} có phải là từ phía giao lộ với đường {street_a} về phía giao lộ với đường {street_b} không?"
+      - "Chỉ chạy trên đường một chiều {oneway_street}, xe đi từ chỗ gặp đường {street_a} đến chỗ gặp đường {street_b} thì có hợp lệ không?"
+
+  L3_which_first:
+    slots: [oneway_street, street_a, street_b]
+    forms:
+      - "Đường {oneway_street} là đường một chiều. Chạy đúng chiều trên đường này, xe gặp đường {street_a} trước hay đường {street_b} trước?"
+      - "Đi dọc đường một chiều {oneway_street} theo đúng chiều lưu thông, giao lộ nào đến trước: giao lộ với đường {street_a} hay giao lộ với đường {street_b}? Hãy nêu tên đường gặp trước."
+      - "Khi xe chạy đúng chiều trên đường một chiều {oneway_street}, xe gặp đường {street_a} hay đường {street_b} trước?"
+      - "Xe chạy đúng chiều suốt đường một chiều {oneway_street}. Trong hai giao lộ, với đường {street_a} và với đường {street_b}, xe đi qua giao lộ nào trước? Hãy nêu tên đường."
+      - "Theo chiều lưu thông của đường một chiều {oneway_street}, đường {street_a} hay đường {street_b} nằm phía trước, tức là được gặp sớm hơn?"
+
+  L3_streets_between:
+    slots: [oneway_street, street_a, street_b]
+    forms:
+      - "Đường {oneway_street} là đường một chiều. Chạy đúng chiều trên đường này từ giao lộ với đường {street_a} đến giao lộ với đường {street_b}, xe đi qua giao lộ với những đường nào ở giữa? Không tính hẻm, đường nội bộ, đường {street_a} và đường {street_b}."
+      - "Trên đường một chiều {oneway_street}, giữa giao lộ với đường {street_a} và giao lộ với đường {street_b} còn có giao lộ với những đường nào? Không tính hẻm, đường nội bộ, đường {street_a} và đường {street_b}."
+      - "Tôi chạy đúng chiều trên đường một chiều {oneway_street}, bắt đầu ở chỗ gặp đường {street_a} và dừng ở chỗ gặp đường {street_b}. Trên đoạn đó tôi đi qua giao lộ với những đường nào khác? Không tính hẻm và đường nội bộ."
+      - "Hãy liệt kê các đường có giao lộ với đường một chiều {oneway_street} nằm giữa giao lộ với đường {street_a} và giao lộ với đường {street_b}. Bỏ qua hẻm, đường nội bộ, đường {street_a} và đường {street_b}."
+      - "Đi theo đường một chiều {oneway_street} đúng chiều lưu thông, sau khi rời giao lộ với đường {street_a} và trước khi tới giao lộ với đường {street_b}, xe đi qua giao lộ với những đường nào (không tính hẻm và đường nội bộ)?"
+
+  L3_length_between:
+    slots: [oneway_street, street_a, street_b]
+    forms:
+      - "Đường {oneway_street} là đường một chiều. Chạy đúng chiều trên đường này từ giao lộ với đường {street_a} đến giao lộ với đường {street_b} là bao nhiêu mét?"
+      - "Trên đường một chiều {oneway_street}, quãng đường từ giao lộ với đường {street_a} đến giao lộ với đường {street_b} dài bao nhiêu mét?"
+      - "Tôi chạy đúng chiều dọc đường một chiều {oneway_street}, từ chỗ gặp đường {street_a} đến chỗ gặp đường {street_b}. Tôi đã đi bao nhiêu mét?"
+      - "Tính dọc theo đường một chiều {oneway_street}, giao lộ với đường {street_a} cách giao lộ với đường {street_b} bao nhiêu mét?"
+      - "Đoạn đường {oneway_street} (đường một chiều) nằm giữa giao lộ với đường {street_a} và giao lộ với đường {street_b} dài bao nhiêu mét?"
+
+  L3_next_on_twoway:
+    slots: [street, street_a, street_b]
+    forms:
+      - "Đường {street} là đường hai chiều. Một xe chạy trên đường {street} từ giao lộ với đường {street_a} đến giao lộ với đường {street_b} rồi đi tiếp cùng hướng đó. Giao lộ tiếp theo xe gặp là giao lộ với đường nào? Không tính hẻm và đường nội bộ."
+      - "Trên đường {street} (đường hai chiều), đi từ giao lộ với đường {street_a} về phía giao lộ với đường {street_b}. Sau khi qua giao lộ với đường {street_b} và tiếp tục đi thẳng trên đường {street}, giao lộ tiếp theo xe gặp là giao lộ với đường nào? Không tính hẻm và đường nội bộ."
+      - "Tôi chạy dọc đường {street} (đường hai chiều), vừa qua giao lộ với đường {street_a} rồi đến giao lộ với đường {street_b}. Nếu tôi cứ chạy tiếp trên đường {street} theo hướng đó thì giao lộ kế tiếp là giao lộ với đường nào, không tính hẻm và đường nội bộ?"
+      - "Xe đi trên đường {street}, một đường hai chiều, theo hướng từ giao lộ với đường {street_a} sang giao lộ với đường {street_b}. Giao lộ ngay sau giao lộ với đường {street_b} trên hướng đi đó là giao lộ với đường nào? Bỏ qua hẻm và đường nội bộ."
+      - "Trên đường {street} (hai chiều), theo hướng đi từ chỗ gặp đường {street_a} đến chỗ gặp đường {street_b}, đường nào là đường tiếp theo có giao lộ với đường {street} sau đường {street_b} (không tính hẻm và đường nội bộ)?"
+
+  L3_oneway_exit:
+    slots: [oneway_street]
+    forms:
+      - "Đường {oneway_street} là đường một chiều. Chạy đúng chiều đến hết đường này thì xe ra tới giao lộ với đường nào? Nếu có nhiều đường gặp nhau ở đó (ví dụ tại một vòng xoay hoặc công trường), hãy liệt kê tất cả. Không tính hẻm và đường nội bộ."
+      - "Đi hết đường một chiều {oneway_street} theo đúng chiều lưu thông thì đến giao lộ với những đường nào? Hãy liệt kê tất cả các đường gặp nhau ở đó, kể cả khi đó là một vòng xoay hoặc công trường. Không tính hẻm và đường nội bộ."
+      - "Theo chiều lưu thông, đường một chiều {oneway_street} kết thúc tại giao lộ với đường nào? Nếu có nhiều đường gặp nhau ở đó (ví dụ tại một vòng xoay hoặc công trường) thì liệt kê tất cả, không tính hẻm và đường nội bộ."
+      - "Tôi chạy đúng chiều trên đường {oneway_street} (đường một chiều) cho đến cuối đường. Hãy liệt kê tất cả các đường gặp nhau ở cuối đường, kể cả khi đó là một vòng xoay hoặc công trường; không tính hẻm và đường nội bộ."
+      - "Điểm cuối của đường một chiều {oneway_street}, tính theo chiều xe chạy, là giao lộ với những đường nào? Hãy liệt kê tất cả, kể cả khi đó là một vòng xoay hoặc công trường. Bỏ qua hẻm và đường nội bộ."
+
+  L3_oneway_entry:
+    slots: [oneway_street]
+    forms:
+      - "Đường {oneway_street} là đường một chiều. Theo chiều lưu thông, đường này bắt đầu từ giao lộ với đường nào? Nếu có nhiều đường gặp nhau ở đó (ví dụ tại một vòng xoay hoặc công trường), hãy liệt kê tất cả. Không tính hẻm và đường nội bộ."
+      - "Muốn chạy đúng chiều từ đầu đường một chiều {oneway_street} thì phải vào đường này từ giao lộ với những đường nào? Hãy liệt kê tất cả các đường gặp nhau ở đó, kể cả khi đó là một vòng xoay hoặc công trường. Không tính hẻm và đường nội bộ."
+      - "Theo chiều xe chạy, điểm đầu của đường một chiều {oneway_street} là giao lộ với những đường nào? Hãy liệt kê tất cả, kể cả khi đó là một vòng xoay hoặc công trường. Bỏ qua hẻm và đường nội bộ."
+      - "Tôi muốn chạy hết đường {oneway_street} (đường một chiều) theo đúng chiều, từ đầu đến cuối. Ở đầu đường, nơi tôi bắt đầu, có những đường nào gặp đường {oneway_street}? Hãy liệt kê tất cả, kể cả khi đó là một vòng xoay hoặc công trường; không tính hẻm và đường nội bộ."
+      - "Đường một chiều {oneway_street} xuất phát từ giao lộ với đường nào, tính theo chiều lưu thông? Nếu có nhiều đường gặp nhau ở đó (ví dụ tại một vòng xoay hoặc công trường) thì liệt kê tất cả, không tính hẻm và đường nội bộ."
+
+  L3_turn_allowed:
+    slots: [from_street, approach_street, to_street, turn]
+    forms:
+      - "Một ô tô chạy trên đường {from_street}, theo hướng từ giao lộ với đường {approach_street} đến giao lộ với đường {to_street}. Tại giao lộ với đường {to_street}, ô tô có được {turn} vào đường {to_street} không?"
+      - "Ô tô đi trên đường {from_street}, vừa qua giao lộ với đường {approach_street} và đến giao lộ với đường {to_street}. Ở đây ô tô có được phép {turn} sang đường {to_street} không?"
+      - "Tôi lái ô tô trên đường {from_street} theo hướng từ đường {approach_street} tới đường {to_street}. Đến giao lộ với đường {to_street}, tôi {turn} vào đường {to_street} thì có đúng luật không?"
+      - "Xét ô tô chạy trên đường {from_street} từ phía giao lộ với đường {approach_street}. Khi tới giao lộ với đường {to_street}, việc {turn} vào đường {to_street} có được phép không?"
+      - "Tại giao lộ {from_street} – {to_street}, một ô tô đến từ đường {from_street} (trước đó đã qua giao lộ với đường {approach_street}) có được {turn} vào đường {to_street} không?"

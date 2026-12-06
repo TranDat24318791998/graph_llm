@@ -1,0 +1,46 @@
+# EXP-004 (Phase 1 first complete round on benchmark v0.4).
+# Protocol: experiments/EXP-004-phase1-round1/protocol.md
+# Models used in this round (protocol deviation 1): the shared vLLM server (theracore-llm,
+# Qwen3-32B) for answering and LightRAG, bge-m3 on CPU (deploy/embeddings_cpu/serve.py)
+# for the corpus, the questions and LightRAG. The API key of the shared server is read
+# from VLLM_API_KEY, set in the shell only.
+experiment_id: EXP-004
+# A fresh response cache for this round, so that every answer and its latency come from
+# this round's own calls (smoke runs use .cache/llm_cache_smoke.sqlite).
+llm_cache_path: .cache/llm_cache_exp004.sqlite
+benchmark_version: v0.4
+graph_version: hcmc_district1_v3_p2
+ward_layer_id: hcmc_district1_v3_p2_wards_v2
+corpus_id: hcmc_district1_v3_p2_text_v3
+lightrag_index_id: hcmc_district1_v3_p2_text_v3_packed_theracore-llm
+answer_llm:
+  base_url: http://127.0.0.1:8200/v1
+  model: theracore-llm
+  api_key_env: VLLM_API_KEY
+  temperature: 0.0
+  seed: 0
+  max_tokens: 1024
+  timeout_s: 600.0
+embedding_model: bge-m3-cpu
+embedding_llm:
+  base_url: http://127.0.0.1:8212/v1
+  model: bge-m3-cpu
+  temperature: 0.0
+  seed: 0
+  max_tokens: 1024
+  timeout_s: 600.0
+prompt_config_path: configs/prompts/answer_v2.yaml
+# The same upper bound on context length for every level.
+context_budget_characters: 16000
+m1_top_k: 30
+m3_hops: 2
+m3t_hops: 2
+lightrag:
+  mode: mix
+  top_k: 40
+  chunk_top_k: 20
+  max_entity_tokens: 2000
+  max_relation_tokens: 2000
+  max_total_tokens: 8000
+question_linker_categories: [regular]
+representations: [M0, M1, M2, M3, M3N, M3T, A1T, A1G]

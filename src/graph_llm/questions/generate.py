@@ -98,15 +98,23 @@ def name_of(view: GraphView, street_id: str) -> str:
     return view.streets[street_id].display_name
 
 
-def slot_name(view: GraphView, street_id: str) -> str:
-    """Return a street name for a template slot that is already preceded by "đường".
+STREET_WORD_PREFIX = "Đường "
+
+
+def street_slot_text(display_name: str) -> str:
+    """Return a street's display name for a slot that is already preceded by "đường".
 
     A display name that starts with "Đường" (for example "Đường 10A") loses that
     word, so the question does not read "đường Đường 10A".
     """
-    display_name = name_of(view, street_id)
-    prefix = "Đường "
-    return display_name[len(prefix) :] if display_name.startswith(prefix) else display_name
+    if display_name.startswith(STREET_WORD_PREFIX):
+        return display_name[len(STREET_WORD_PREFIX) :]
+    return display_name
+
+
+def slot_name(view: GraphView, street_id: str) -> str:
+    """Return a street name for a template slot that is already preceded by "đường"."""
+    return street_slot_text(name_of(view, street_id))
 
 
 def l1_oneway_candidates(view: GraphView) -> list[Candidate]:

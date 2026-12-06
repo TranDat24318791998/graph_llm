@@ -32,3 +32,9 @@ cache/
 .vscode/
 .idea/
 .DS_Store
+
+# Smoke runs of the experiment runner (first questions only; not results).
+runs_smoke/
+
+# LaTeX build output of the thesis report
+report/build/
