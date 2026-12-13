@@ -53,6 +53,7 @@ uv run python scripts/run_experiment.py configs/experiments/exp001.yaml M0 M1 M2
 uv run python scripts/push_data.py                       # upload git-ignored data to gdrive:graph_llm_data, write data/data_manifest.json
 uv run python scripts/setup_environment.py --verify-rebuild   # on another machine: download, verify checksums, rebuild check, tests
 uv run python scripts/analyze_experiment.py configs/experiments/exp001.yaml experiments/EXP-001-phase1-pilot/results runs/<id> ...
+uv run --with streamlit streamlit run scripts/demo_streamlit.py -- configs/experiments/exp004.yaml   # demo of M1 and M3T on one question (not an experiment; needs the answering and embedding endpoints)
 ```
 
 Run scripts from the repository root; they use paths relative to it.
