@@ -1,0 +1,33 @@
+% The standard RAG pipeline (Section 3.2).
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.6cm and 0.55cm,
+  box/.style={draw, rounded corners, align=center, font=\footnotesize, minimum height=0.95cm, text width=2.45cm},
+  data/.style={box, fill=black!6},
+  arrow/.style={-{Stealth}}]
+\node[data] (docs) {Kho tài liệu};
+\node[box, right=of docs] (chunk) {Chia thành đoạn};
+\node[box, right=of chunk] (embed) {Mô hình nhúng: mỗi đoạn thành một véc-tơ};
+\node[data, right=of embed] (store) {Kho véc-tơ};
+\node[data, below=1.5cm of docs] (question) {Câu hỏi};
+\node[box, right=of question] (qembed) {Mô hình nhúng: véc-tơ câu hỏi};
+\node[box, right=of qembed] (retrieve) {Chọn các đoạn gần câu hỏi nhất (cosine)};
+\node[box, right=of retrieve] (prompt) {Lời nhắc = ngữ cảnh + câu hỏi};
+\node[box, below=of prompt] (llm) {LLM};
+\node[data, left=of llm] (answer) {Câu trả lời};
+\draw[arrow] (docs) -- (chunk);
+\draw[arrow] (chunk) -- (embed);
+\draw[arrow] (embed) -- (store);
+\draw[arrow] (question) -- (qembed);
+\draw[arrow] (qembed) -- (retrieve);
+\draw[arrow] (store.south) -- ++(0,-0.45) -| (retrieve.north);
+\draw[arrow] (retrieve) -- (prompt);
+\draw[arrow] (prompt) -- (llm);
+\draw[arrow] (llm) -- (answer);
+\node[font=\scriptsize, anchor=south west] at ([yshift=1pt]docs.north west) {Chuẩn bị một lần};
+\node[font=\scriptsize, anchor=south west] at ([yshift=1pt]question.north west) {Với mỗi câu hỏi};
+\end{tikzpicture}
+\caption[Quy trình RAG ở dạng phổ biến.]{Quy trình RAG ở dạng phổ biến. Hàng trên thực hiện một lần cho cả kho tài liệu; hàng dưới lặp lại cho mỗi câu hỏi. Hai chỗ có thể hỏng được đo riêng trong đề tài: bước chọn đoạn (ngữ cảnh có đủ thông tin không) và bước LLM (có dùng được thông tin đó không).}
+\label{fig:rag-pipeline}
+\end{figure}

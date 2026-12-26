@@ -74,6 +74,7 @@ data/benchmark/    versioned question sets (in git)
 experiments/       one folder per experiment: approved protocol, results, notes
 runs/              immutable raw outputs of every run (not in git)
 docs/              proposal and thesis material
+refs/              cited works: index.csv (in git) maps each BibTeX key to its source and local PDF in refs/pdf/ (not in git)
 plan/              PLAN.md, the progress tracker
 ```
 

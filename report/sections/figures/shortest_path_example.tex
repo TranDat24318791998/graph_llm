@@ -1,0 +1,36 @@
+% The shortest route changes when one-way streets and turn restrictions are respected (Section 3.1.3).
+\newcommand{\routeexamplebase}{%
+  \coordinate (S) at (0,0); \coordinate (A) at (1.7,0); \coordinate (T) at (3.4,0);
+  \coordinate (B) at (1.7,1.5); \coordinate (C) at (0,1.5);
+  \draw[semithick] (S) -- node[below, font=\tiny] {100} (A);
+  \draw[thick, -{Stealth[length=7pt, width=6pt]}, shorten >=6pt] (T) -- node[below, font=\tiny] {100} (A);
+  \draw[semithick] (A) -- node[right, font=\tiny, pos=0.55] {80} (B);
+  \draw[semithick] (B) -- node[above right, font=\tiny, pos=0.45] {170} (T);
+  \draw[semithick] (S) -- node[left, font=\tiny] {80} (C);
+  \draw[semithick] (C) -- node[above, font=\tiny] {120} (B);
+}
+\newcommand{\routeexamplenodes}{%
+  \foreach \p/\name in {S/S, A/A, T/T, B/B, C/C} {\node[circle, draw, fill=white, inner sep=1pt, font=\scriptsize, minimum size=0.42cm] at (\p) {\name};}
+}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[route/.style={line width=7pt, black!32, line cap=round, line join=round}]
+\begin{scope}
+\draw[route] (0,0) -- (1.7,0) -- (3.4,0);
+\routeexamplebase \routeexamplenodes
+\node[font=\scriptsize, align=center, text width=4.4cm, anchor=north] at (1.7,-0.5) {(a) Bỏ qua chiều lưu thông:\\S--A--T, 200 m. \textbf{Không hợp lệ}: đoạn A--T chỉ cho đi từ T về A.};
+\end{scope}
+\begin{scope}[xshift=5.1cm]
+\draw[route] (0,0) -- (1.7,0) -- (1.7,1.5) -- (3.4,0);
+\routeexamplebase \routeexamplenodes
+\node[font=\scriptsize, align=center, text width=4.4cm, anchor=north] at (1.7,-0.5) {(b) Đúng chiều, bỏ qua cấm rẽ:\\S--A--B--T, 350 m. \textbf{Không hợp lệ}: tại A cấm rẽ trái từ S--A sang A--B.};
+\end{scope}
+\begin{scope}[xshift=10.2cm]
+\draw[route] (0,0) -- (0,1.5) -- (1.7,1.5) -- (3.4,0);
+\routeexamplebase \routeexamplenodes
+\node[font=\scriptsize, align=center, text width=4.4cm, anchor=north] at (1.7,-0.5) {(c) Đúng chiều và không rẽ ở chỗ cấm: S--C--B--T, 370 m. \textbf{Lộ trình hợp lệ ngắn nhất}.};
+\end{scope}
+\end{tikzpicture}
+\caption[Đường đi ngắn nhất thay đổi khi xét chiều lưu thông và cấm rẽ.]{Đường đi ngắn nhất từ S đến T thay đổi khi xét chiều lưu thông và cấm rẽ (ví dụ minh họa; số trên cạnh là chiều dài tính bằng mét, mũi tên là đoạn một chiều, nét xám đậm là lộ trình). Cấm rẽ ở (b) cấm dãy hai cạnh S--A, A--B chứ không cấm cạnh nào: cạnh A--B vẫn dùng được khi đến A từ hướng khác.}
+\label{fig:shortest-path-example}
+\end{figure}

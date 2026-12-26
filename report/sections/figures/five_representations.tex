@@ -1,0 +1,25 @@
+% One graph, one question, five ways of giving the graph to the LLM (Section 1.2).
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.22cm,
+  rep/.style={draw, rounded corners, align=left, font=\scriptsize, text width=8.3cm, minimum height=1.0cm, inner sep=3pt},
+  side/.style={draw, rounded corners, align=center, font=\footnotesize, text width=2.5cm, minimum height=1.0cm, fill=black!6},
+  arrow/.style={-{Stealth}}]
+\node[rep] (m0) {\textbf{M0 -- không truy xuất.} Không có ngữ cảnh.};
+\node[rep, below=of m0] (m1) {\textbf{M1 -- văn bản.} \emph{``Đường Đinh Công Tráng giao nhau hoặc nối trực tiếp với: Hai Bà Trưng, Thạch Thị Thanh.''}};
+\node[rep, below=of m1] (m2) {\textbf{M2 -- đồ thị do LLM tự dựng từ văn bản.} \texttt{\{"entity": "Đường Đinh Công Tráng", "description": "..."\}}};
+\node[rep, below=of m2] (m3) {\textbf{M3 -- đồ thị con viết thành chữ.} \texttt{n1 <-> n2 | Đinh Công Tráng | 249 m}\\\texttt{n3 <-> n1 | Hai Bà Trưng | 39 m}};
+\node[rep, below=of m3] (m4) {\textbf{M4 -- công cụ.} LLM gọi \texttt{neighbors("Đinh Công Tráng")}; chương trình trả về danh sách đường giao.};
+\node[side, left=1.0cm of m2, yshift=1.3cm] (graph) {Đồ thị chuẩn $G$\\(mạng lưới đường)};
+\node[side, left=1.0cm of m2, yshift=-1.3cm] (question) {Câu hỏi: ``Đường Đinh Công Tráng giao với những đường nào?''};
+\node[side, right=0.8cm of m2, text width=1.6cm] (llm) {Cùng một LLM, cùng lời nhắc};
+\node[side, below=0.6cm of llm, text width=1.6cm, fill=white] (answer) {Câu trả lời};
+\foreach \n in {m1,m2,m3,m4} {\draw[arrow] (graph.east) -- ++(0.4,0) |- ([yshift=1.5mm]\n.west);}
+\foreach \n in {m0,m1,m2,m3,m4} {\draw[arrow, dashed] (question.east) -- ++(0.65,0) |- ([yshift=-1.5mm]\n.west);}
+\foreach \n in {m0,m1,m2,m3,m4} {\draw[arrow] (\n.east) -- ++(0.3,0) |- (llm.west);}
+\draw[arrow] (llm) -- (answer);
+\end{tikzpicture}
+\caption[Một đồ thị, một câu hỏi, năm cách đưa đồ thị cho LLM.]{Một đồ thị, một câu hỏi, năm cách đưa đồ thị cho LLM. Tri thức, câu hỏi, LLM và lời nhắc giữ nguyên; chỉ nội dung ở cột giữa thay đổi. Các dòng ví dụ của M1--M3 được rút gọn từ ngữ cảnh thật trong vòng thử nghiệm; M4 chưa được cài đặt trong Thực tập 2.}
+\label{fig:five-representations}
+\end{figure}

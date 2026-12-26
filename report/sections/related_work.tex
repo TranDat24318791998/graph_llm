@@ -9,7 +9,7 @@ Chen và cộng sự so sánh chín cấu hình trên STaRK-Prime (văn bản m�
 
 \begin{table}[htbp]
 \centering
-\caption{Kết quả của Chen và cộng sự trên STaRK-Prime~\cite{chen2026isgraphragneeded}.}
+\caption{Kết quả của Chen và cộng sự trên STaRK-Prime~\cite{chen2026isgraphragneeded}: sáu trong chín cấu hình, là những cấu hình gần với các cách biểu diễn của đề tài. Hit@1 là tỉ lệ câu hỏi có đáp án xếp đầu là đúng.}
 \label{tab:chen-results}
 \begin{tabularx}{0.9\textwidth}{@{}lYr@{}}
 \toprule
@@ -32,9 +32,17 @@ Hai điểm đáng chú ý. Thứ nhất, cấu hình đơn giản S2 cho kết 
 
 \subsection{LLM suy luận trên đồ thị viết thành văn bản}
 
-\emph{Talk like a Graph} khảo sát có hệ thống các cách viết đồ thị thành văn bản; riêng việc chọn đúng cách viết cải thiện kết quả từ 4,8\% đến 61,8\% tùy nhiệm vụ~\cite{fatemi2024talklikeagraph}. NLGraph gồm 29.370 bài toán đồ thị mô tả bằng ngôn ngữ tự nhiên, từ kiểm tra liên thông đến tìm đường đi ngắn nhất: LLM làm được nhiệm vụ đơn giản, và lợi ích của các kỹ thuật viết lời nhắc nâng cao giảm khi bài toán phức tạp hơn~\cite{wang2023nlgraph}. G-Retriever chọn một đồ thị con liên quan đến câu hỏi bằng cách giải bài toán Prize-Collecting Steiner Tree~\cite{he2024gretriever}; SubgraphRAG chấm điểm từng bộ ba bằng một mạng nơ-ron nhỏ để điều chỉnh kích thước đồ thị con theo câu hỏi~\cite{li2025subgraphrag}. Yamada và cộng sự đánh giá khả năng hiểu không gian của LLM qua các bài điều hướng mô tả bằng văn bản~\cite{yamada2024spatial}.
+\emph{Talk like a Graph} khảo sát có hệ thống các cách viết đồ thị thành văn bản; riêng việc chọn đúng cách viết cải thiện kết quả từ 4,8\% đến 61,8\% tùy nhiệm vụ~\cite{fatemi2024talklikeagraph}; Hình~\ref{fig:cited-talklikeagraph} là khung của nghiên cứu này, cũng là khung mà cách biểu diễn M3 của đề tài tuân theo. NLGraph gồm 29.370 bài toán đồ thị mô tả bằng ngôn ngữ tự nhiên, từ kiểm tra liên thông đến tìm đường đi ngắn nhất: LLM làm được nhiệm vụ đơn giản, và lợi ích của các kỹ thuật viết lời nhắc nâng cao giảm khi bài toán phức tạp hơn~\cite{wang2023nlgraph}. G-Retriever chọn một đồ thị con liên quan đến câu hỏi bằng cách giải bài toán Prize-Collecting Steiner Tree~\cite{he2024gretriever}; SubgraphRAG chấm điểm từng bộ ba bằng một mạng nơ-ron nhỏ để điều chỉnh kích thước đồ thị con theo câu hỏi~\cite{li2025subgraphrag}. Yamada và cộng sự đánh giá khả năng hiểu không gian của LLM qua các bài điều hướng mô tả bằng văn bản~\cite{yamada2024spatial}.
 
-Hai công trình đầu dùng đồ thị nhân tạo nhỏ, đặt vừa trong lời nhắc, nên không có bài toán truy xuất; hai công trình sau được đánh giá chủ yếu trên đồ thị tri thức tổng quát.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{cited_talklikeagraph_fig1.png}
+\caption[Khung đưa đồ thị cho LLM của Talk like a Graph.]{Khung đưa đồ thị cho LLM của \emph{Talk like a Graph}: một hàm $g$ viết đồ thị $G$ thành chữ, ghép với câu hỏi $Q$ thành lời nhắc, rồi LLM $f$ trả lời. Nghiên cứu thay đổi hàm $g$ và đo ảnh hưởng đến kết quả. Nguồn:~\cite{fatemi2024talklikeagraph}.}
+\label{fig:cited-talklikeagraph}
+\end{figure}
+
+\emph{Talk like a Graph} và NLGraph dùng đồ thị nhân tạo nhỏ, đặt vừa trong lời nhắc, nên không có bài toán truy xuất; G-Retriever và SubgraphRAG được đánh giá chủ yếu trên đồ thị tri thức tổng quát.
 
 \subsection{Viết ngữ cảnh từ đồ thị}
 
@@ -42,7 +50,10 @@ Ge và cộng sự so sánh các thứ tự liệt kê đồ thị: liệt kê t
 
 \subsection{Dựng đồ thị từ văn bản bằng LLM}
 
-LightRAG dùng LLM trích thực thể và quan hệ từ từng đoạn văn bản, ghi mỗi quan hệ với một thực thể nguồn và một thực thể đích, rồi gộp các thực thể và quan hệ trùng nhau; bài báo không mô tả bước kiểm tra lại đồ thị đã trích và không nêu các cạnh được xử lý là có hướng hay vô hướng~\cite{guo2024lightrag}. HippoRAG~2 trích bộ ba tự do và thêm liên kết giữa các thực thể đồng nghĩa~\cite{gutierrez2025hipporag2}. EDC đề xuất ba bước trích tự do, định nghĩa kiểu quan hệ và chuẩn hóa~\cite{zhang2024edc}. GraphJudge dùng một LLM đã tinh chỉnh để loại bỏ các bộ ba sai~\cite{huang2024graphjudge}. Ilves và cộng sự so bộ ba do LLM trích với bộ ba do người gán nhãn: F1 của bộ ba chỉ 4,2--39,9\%, trong khi F1 của thực thể là 74,1--84,0\%~\cite{ilves2026kgextraction}.
+LightRAG dùng LLM trích thực thể và quan hệ từ từng đoạn văn bản, ghi mỗi quan hệ với một thực thể nguồn và một thực thể đích, rồi gộp các thực thể và quan hệ trùng nhau; bài báo không mô tả bước kiểm tra lại đồ thị đã trích và không nêu các cạnh được xử lý là có hướng hay vô hướng~\cite{guo2024lightrag} (Hình~\ref{fig:cited-lightrag}). HippoRAG~2 trích bộ ba tự do và thêm liên kết giữa các thực thể đồng nghĩa~\cite{gutierrez2025hipporag2}. EDC đề xuất ba bước trích tự do, định nghĩa kiểu quan hệ và chuẩn hóa~\cite{zhang2024edc}. GraphJudge dùng một LLM đã tinh chỉnh để loại bỏ các bộ ba sai~\cite{huang2024graphjudge}. Ilves và cộng sự so bộ ba do LLM trích với bộ ba do người gán nhãn: F1 của bộ ba chỉ 4,2--39,9\%, trong khi F1 của thực thể là 74,1--84,0\%~\cite{ilves2026kgextraction}.
+
+
+\input{sections/figures/lightrag_architecture.tex}
 
 Chưa tìm thấy công trình đo và sửa riêng lỗi \emph{chiều của quan hệ}. Đây là loại thông tin quyết định với mạng lưới đường, nơi đường một chiều và quy định cấm rẽ xác định một lộ trình có hợp lệ hay không.
 
@@ -50,14 +61,14 @@ Chưa tìm thấy công trình đo và sửa riêng lỗi \emph{chiều của qu
 
 CypherBench cung cấp 11 đồ thị lớn và hơn 10.000 câu hỏi để LLM trả lời bằng cách viết truy vấn Cypher~\cite{feng2025cypherbench}. MapQA thử để LLM viết truy vấn SQL trên dữ liệu OpenStreetMap~\cite{li2025mapqa}. Trong cấu hình S9 của Chen và cộng sự, agent gọi một công cụ truy xuất đồ thị con và cho kết quả thấp hơn agent chỉ có công cụ truy xuất tài liệu~\cite{chen2026isgraphragneeded}. Chưa tìm thấy đánh giá cho công cụ thực hiện \emph{tính toán} trên đồ thị, như tìm đường ngắn nhất hay đếm.
 
-\section{Hỏi--đáp trên mạng lưới đường}
+\section{Hỏi đáp trên mạng lưới đường}
 \label{sec:related-road-qa}
 
-Bảng~\ref{tab:map-qa-works} tóm tắt các bộ đánh giá hỏi--đáp trên bản đồ và dữ liệu không gian địa lý.
+Bảng~\ref{tab:map-qa-works} tóm tắt các bộ đánh giá hỏi đáp trên bản đồ và dữ liệu không gian địa lý.
 
 \begin{table}[htbp]
 \centering
-\caption{Các công trình hỏi--đáp trên bản đồ và dữ liệu không gian địa lý.}
+\caption{Các công trình hỏi đáp trên bản đồ và dữ liệu không gian địa lý.}
 \label{tab:map-qa-works}
 \small
 \begin{tabularx}{\textwidth}{@{}L{0.2\textwidth}L{0.27\textwidth}Y@{}}
@@ -65,20 +76,31 @@ Bảng~\ref{tab:map-qa-works} tóm tắt các bộ đánh giá hỏi--đáp trê
 Công trình & Dữ liệu & Kết quả hoặc phương pháp liên quan \\
 \midrule
 MapEval~\cite{dihan2025mapeval} & 700 câu trắc nghiệm, 180 thành phố & Không mô hình nào vượt 67\%; các mô hình làm kém ở câu hỏi về khoảng cách, hướng và lộ trình \\
-MapQA~\cite{li2025mapqa} & 3.154 cặp hỏi--đáp sinh từ OpenStreetMap bằng mẫu; 9 dạng câu hỏi & Truy xuất văn bản kém ở câu cần tính toán; LLM viết truy vấn SQL làm được câu một bước, kém ở câu nhiều bước \\
+MapQA~\cite{li2025mapqa} & 3.154 cặp hỏi đáp sinh từ OpenStreetMap bằng mẫu; 9 dạng câu hỏi & Truy xuất văn bản kém ở câu cần tính toán; LLM viết truy vấn SQL làm được câu một bước, kém ở câu nhiều bước \\
 MapReason-OSM~\cite{venkatanarayanan2026mapreason} & Ảnh bản đồ OpenStreetMap, kèm một đồ thị đường ẩn để chấm & Câu trả lời được chấm theo nhiều tiêu chí, trong đó có hợp lệ, đúng luật và tối ưu \\
-MapVerse~\cite{bhat2026mapverse} & 11.837 cặp hỏi--đáp do người viết trên 1.025 bản đồ & Nêu hạn chế của các bộ đánh giá dựa nhiều vào nội dung do máy sinh \\
+MapVerse~\cite{bhat2026mapverse} & 11.837 cặp hỏi đáp do người viết trên 1.025 bản đồ & Nêu hạn chế của các bộ đánh giá dựa nhiều vào nội dung do máy sinh \\
 Moratz và cs.~\cite{moratz2025bilateral} & Mạng đường OpenStreetMap của Hamburg và Münster & Graph RAG với quan hệ không gian định tính; tỉ lệ chỉ đường thành công tăng từ 0\% lên 62,5\% \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Các bộ đánh giá này bằng tiếng Anh. Chúng chấm mô hình, hoặc thử một đến hai hướng tiếp cận; chưa so sánh các cách biểu diễn đồ thị trong cùng điều kiện. Tài nguyên xử lý ngôn ngữ tiếng Việt về giao thông hiện tập trung vào luật và biển báo, ví dụ VLSP 2025 MLQA-TSR~\cite{luu2025vlsp}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{cited_mapeval_fig1.png}
+\caption[Cách xây dựng và đánh giá của MapEval.]{Cách xây dựng và đánh giá của MapEval. Bên trái: người gán nhãn thu thập ngữ cảnh từ bản đồ rồi viết câu hỏi trắc nghiệm. Bên phải: ba chế độ đánh giá, trong đó mô hình nhận ngữ cảnh dạng văn bản, tự gọi công cụ bản đồ, hoặc nhận ảnh bản đồ. Khác với đề tài, câu hỏi và đáp án ở đây do người viết, không tính từ một đồ thị. Nguồn:~\cite{dihan2025mapeval}.}
+\label{fig:cited-mapeval}
+\end{figure}
+
+Hình~\ref{fig:cited-mapeval} minh họa cách làm của MapEval. Các bộ đánh giá này bằng tiếng Anh. Chúng chấm mô hình, hoặc thử một đến hai hướng tiếp cận; chưa so sánh các cách biểu diễn đồ thị trong cùng điều kiện. Tài nguyên xử lý ngôn ngữ tiếng Việt về giao thông hiện tập trung vào luật và biển báo, ví dụ VLSP 2025 MLQA-TSR~\cite{luu2025vlsp}.
 
 \section{Chọn cách truy xuất theo câu hỏi}
 \label{sec:related-routing}
 
-Nhóm công trình này không dùng một cách truy xuất cố định mà chọn theo từng câu hỏi. Adaptive-RAG dùng một mô hình nhỏ phân loại độ phức tạp của câu hỏi để chọn không truy xuất, truy xuất một lần hoặc nhiều lần~\cite{jeong2024adaptiverag}. Self-RAG để mô hình tự quyết định khi nào truy xuất và tự đánh giá đầu ra~\cite{asai2024selfrag}. StructRAG chọn cấu trúc để tổ chức lại tài liệu theo câu hỏi~\cite{li2025structrag}. GraphRAG-Router chọn phương pháp Graph RAG và cỡ LLM cho từng câu hỏi bằng học tăng cường, giảm khoảng 30\% số lần dùng LLM lớn~\cite{fan2026graphragrouter}. RAGRouter-Bench cho thấy không kiểu truy xuất nào tốt nhất ở mọi câu hỏi~\cite{wang2026ragrouterbench}; Han và cộng sự cũng kết luận RAG và Graph RAG bổ sung cho nhau, mỗi hướng trả lời đúng một phần câu hỏi mà hướng kia trả lời sai~\cite{han2025ragvsgraphrag}. HybGRAG~\cite{lee2025hybgrag} thêm một mô-đun đánh giá để điều chỉnh việc chọn nguồn truy xuất; A2RAG~\cite{liu2026a2rag} kiểm tra bằng chứng đã đủ chưa và tăng dần mức truy xuất.
+Nhóm công trình này không dùng một cách truy xuất cố định mà chọn theo từng câu hỏi. Adaptive-RAG dùng một mô hình nhỏ phân loại độ phức tạp của câu hỏi để chọn không truy xuất, truy xuất một lần hoặc nhiều lần~\cite{jeong2024adaptiverag} (Hình~\ref{fig:cited-adaptiverag}). Self-RAG để mô hình tự quyết định khi nào truy xuất và tự đánh giá đầu ra~\cite{asai2024selfrag}. StructRAG chọn cấu trúc để tổ chức lại tài liệu theo câu hỏi~\cite{li2025structrag}. GraphRAG-Router chọn phương pháp Graph RAG và cỡ LLM cho từng câu hỏi bằng học tăng cường, giảm khoảng 30\% số lần dùng LLM lớn~\cite{fan2026graphragrouter}. RAGRouter-Bench cho thấy không kiểu truy xuất nào tốt nhất ở mọi câu hỏi~\cite{wang2026ragrouterbench}; Han và cộng sự cũng kết luận RAG và Graph RAG bổ sung cho nhau, mỗi hướng trả lời đúng một phần câu hỏi mà hướng kia trả lời sai~\cite{han2025ragvsgraphrag}. HybGRAG~\cite{lee2025hybgrag} thêm một mô-đun đánh giá để điều chỉnh việc chọn nguồn truy xuất; A2RAG~\cite{liu2026a2rag} kiểm tra bằng chứng đã đủ chưa và tăng dần mức truy xuất.
+
+
+\input{sections/figures/adaptive_rag_idea.tex}
 
 Chưa tìm thấy công trình chọn giữa RAG văn bản, Graph RAG \emph{và} công cụ tính toán trên đồ thị trên cùng một nguồn tri thức, cũng chưa tìm thấy đánh giá việc chọn này trên câu hỏi tìm đường hoặc tổng hợp.
 
@@ -98,7 +120,7 @@ Bảng~\ref{tab:research-gaps} tổng hợp các vấn đề còn mở và phầ
 \midrule
 1 & Mỗi nghiên cứu chỉ so sánh vài cách biểu diễn, trên một bộ dữ liệu riêng~\cite{xiang2026graphragbench,chen2026isgraphragneeded,fatemi2024talklikeagraph,li2025mapqa} & So sánh năm cách trên một đồ thị và một bộ câu hỏi chia theo dạng & RQ1 \\
 2 & Nguyên nhân lỗi mới được phân tích ở mức tổng thể~\cite{xiang2026graphragbench,chen2026isgraphragneeded} & Dùng bằng chứng của từng câu hỏi để xác định lỗi ở khâu nào, theo dạng câu hỏi và cách biểu diễn & RQ2 \\
-3 & Chưa tìm thấy việc đo thông tin bị mất hoặc sai lệch, nhất là chiều của quan hệ, khi LLM dựng đồ thị từ văn bản~\cite{huang2024graphjudge,ilves2026kgextraction} & Kiểm tra từng sự kiện trong đồ thị do LLM dựng, nhờ văn bản nguồn được sinh từ đồ thị chuẩn & RQ3 \\
+3 & Chưa tìm thấy việc đo thông tin bị mất hoặc sai lệch, nhất là chiều của quan hệ, khi LLM dựng đồ thị từ văn bản~\cite{huang2024graphjudge,ilves2026kgextraction} & Kiểm tra từng dữ kiện trong đồ thị do LLM dựng, nhờ văn bản nguồn được sinh từ đồ thị chuẩn & RQ3 \\
 4 & Câu hỏi về lộ trình và khoảng cách là điểm yếu đã biết của LLM; tài nguyên tiếng Việt tập trung vào luật và biển báo~\cite{dihan2025mapeval,luu2025vlsp} & Bộ câu hỏi tiếng Việt trên mạng đường, có câu tìm đường và câu tổng hợp, đáp án tính bằng thuật toán & RQ1 \\
 5 & Chưa tìm thấy việc chọn cách truy xuất theo câu hỏi mà có công cụ tính toán trên đồ thị~\cite{jeong2024adaptiverag,fan2026graphragrouter,wang2026ragrouterbench} & Phương pháp chọn giữa các cách biểu diễn cho từng câu hỏi & RQ4 \\
 \bottomrule

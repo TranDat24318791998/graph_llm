@@ -47,8 +47,8 @@ Mọi cách biểu diễn dùng chung một mô hình trả lời, một lời n
 \toprule
 Yếu tố & Giá trị trong vòng này \\
 \midrule
-Lời nhắc trả lời & Một lời nhắc chung: vai trò, hai câu nêu phạm vi, ngữ cảnh, câu hỏi, định dạng JSON theo kiểu đáp án (Phụ lục~\ref{app:prompts}) \\
-Ngân sách ngữ cảnh & 16.000 ký tự cho mọi cách; ngữ cảnh dài hơn bị cắt theo thứ tự sắp xếp riêng của từng cách và được đếm \\
+Lời nhắc trả lời & Một lời nhắc chung: vai trò, hai câu nêu phạm vi, ngữ cảnh, câu hỏi, định dạng JSON theo kiểu đáp án (Phụ lục~\ref{app:prompts}). Lời nhắc yêu cầu mô hình luôn trả lời, và khi ngữ cảnh không đủ thì dựa vào hiểu biết sẵn có; nhờ đó M0 trả lời được, nhưng một câu đúng có thể đến từ tri thức sẵn có của mô hình chứ không từ ngữ cảnh \\
+Ngân sách ngữ cảnh & Tối đa 16.000 ký tự cho mọi cách; ngữ cảnh dài hơn bị cắt theo thứ tự sắp xếp riêng của từng cách và được đếm. Đây là mức trần tính bằng ký tự, không phải lượng ngữ cảnh bằng nhau: số ký tự thật sự dùng và số token tương ứng khác nhau giữa các cách (Bảng~\ref{tab:cost}) \\
 Tham số sinh & Nhiệt độ 0, hạt giống 0, tối đa 1.024 token đầu ra \\
 Mô hình nhúng & bge-m3 (véc-tơ dày 1.024 chiều) \\
 Nhận diện thực thể trong câu hỏi & So khớp tên đường thường và tên phường với danh mục của đồ thị; dùng chung cho M3, M3N, M3T \\
@@ -82,18 +82,22 @@ Bảng~\ref{tab:methods} mô tả sáu cách biểu diễn và hai mức ngữ c
 Mã & Ngữ cảnh & Cách chọn nội dung & Cấu hình \\
 \midrule
 M0 & Không có & -- & Mức sàn \\
-M1 & Các đoạn văn bản & Nhúng câu hỏi bằng bge-m3, lấy các đoạn gần nhất theo cosine & Tối đa 30 đoạn; số đoạn thực tế do ngân sách quyết định (mọi ngữ cảnh đều bị cắt) \\
+M1 & Các đoạn văn bản & Nhúng câu hỏi bằng bge-m3, lấy các đoạn gần nhất theo cosine & Xét 30 đoạn gần nhất theo thứ tự cosine giảm dần; đoạn nào không còn vừa ngân sách thì bỏ cả đoạn. Thực tế ngân sách quyết định: trung bình 17,6 đoạn vào ngữ cảnh (ít nhất 12, nhiều nhất 29) \\
 M2 & Thực thể, quan hệ và đoạn văn do LightRAG~1.5.8 tạo~\cite{guo2024lightrag} & LLM trích thực thể và quan hệ từ văn bản để dựng đồ thị; khi hỏi, LightRAG truy xuất ở chế độ kết hợp & 40 thực thể và quan hệ, 20 đoạn \\
-M3 & Đồ thị con của đồ thị chuẩn, mỗi dòng một cạnh, nút mang mã cục bộ & Các nút của đường (hoặc phường) được nêu trong câu hỏi và mọi nút cách chúng không quá 2 bước; cạnh gần được viết trước & 2 bước; kèm các dòng cấm rẽ \\
+M3 & Đồ thị con của đồ thị chuẩn, mỗi dòng một cạnh, nút mang mã cục bộ & Các nút của đường (hoặc phường) được nêu trong câu hỏi và mọi nút cách chúng không quá 2 cạnh; cạnh gần được viết trước & Lân cận 2 cạnh (2-hop); kèm các dòng cấm rẽ \\
 M3N & Như M3, nhưng nút được gọi bằng tên giao lộ & Như M3 & Như M3 \\
-M3T & Các tài liệu văn bản & Chọn theo đồ thị: tài liệu của đường được nêu, rồi các đường trong phường được nêu, rồi các đường giao với chúng & 2 bước theo quan hệ ``giao với'' \\
-A1T & Các câu văn bản mô tả cạnh bằng chứng của câu hỏi & Lấy trực tiếp từ bằng chứng & Mức trần cho văn bản \\
-A1G & Các cạnh bằng chứng, viết theo định dạng của M3 & Lấy trực tiếp từ bằng chứng & Mức trần cho đồ thị \\
+M3T & Các tài liệu văn bản & Chọn theo đồ thị: tài liệu của đường được nêu, rồi các đường trong phường được nêu, rồi các đường giao với chúng & Lân cận 2 lần ``giao với'' \\
+A1T & Các câu văn bản mô tả cạnh bằng chứng của câu hỏi & Lấy trực tiếp từ bằng chứng & Cho sẵn bằng chứng, dạng văn bản \\
+A1G & Các cạnh bằng chứng, viết theo định dạng của M3 & Lấy trực tiếp từ bằng chứng & Cho sẵn bằng chứng, dạng đồ thị \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 M3, M3N và M3T là ba biến thể của cùng một ý: dùng cấu trúc đồ thị chuẩn để chọn ngữ cảnh. M3 và M3N khác nhau ở cách gọi tên nút; M3T giữ cách chọn theo đồ thị nhưng trình bày bằng văn bản, nên so với M1 nó chỉ khác ở cách chọn nội dung. A1T và A1G là phép thử tách lỗi (thí nghiệm bóc tách A1): khi bằng chứng đã nằm sẵn trong ngữ cảnh, câu sai còn lại không còn do tìm thiếu.
+
+Để tiện theo dõi, phần kết quả chia các cách theo \emph{dạng của ngữ cảnh mà mô hình đọc}. M1, M2 và M3T là ba cách có \emph{ngữ cảnh dạng lời văn}; M3 và M3N là hai cách có \emph{ngữ cảnh dạng danh sách cạnh}. M2 được xếp vào nhóm lời văn dù nó dựng một đồ thị: thứ LightRAG đưa cho mô hình trả lời là các đoạn mô tả thực thể và quan hệ do LLM viết lại từ văn bản nguồn, kèm một số đoạn văn bản gốc, chứ không phải cấu trúc đồ thị (số liệu ở Mục~\ref{sec:discussion}).
+
+Độ phủ bằng chứng được tính như nhau cho mọi cách có văn bản: mỗi câu của bộ văn bản gắn với các cạnh mà nó mô tả, và một cạnh được tính là có mặt khi câu đó xuất hiện nguyên văn trong ngữ cảnh. Với M2, quy tắc này áp dụng cho toàn bộ ngữ cảnh của LightRAG; mô tả nào chép nguyên câu của văn bản nguồn thì câu đó được tính, còn câu đã bị LLM diễn đạt lại thì không. Độ phủ của M2 vì vậy là cận dưới.
 
 \subsection{Mỗi cặp so sánh cô lập yếu tố nào}
 \label{sec:knowledge-asymmetry}
@@ -131,7 +135,11 @@ Hệ quả là nguyên tắc ``giữ nguyên tri thức, chỉ đổi cách bi�
 
 \subsection{Ví dụ: cùng một câu hỏi, các ngữ cảnh khác nhau}
 
-Xét câu hỏi L2 ``Đường Đinh Công Tráng giao với những đường nào (không tính hẻm và đường nội bộ)?'', đáp án chuẩn là \{Hai Bà Trưng, Thạch Thị Thanh\}. Với M1 và M3T, ngữ cảnh bắt đầu bằng tài liệu của đường Đinh Công Tráng đã trích ở trên, theo sau là các đoạn hoặc tài liệu khác cho đến khi đầy ngân sách. Với M3, ngữ cảnh là một đồ thị con (trích phần đầu; dòng mở đầu giải thích ký hiệu được lược bớt):
+Xét câu hỏi L2 ``Đường Đinh Công Tráng giao với những đường nào (không tính hẻm và đường nội bộ)?'', đáp án chuẩn là \{Hai Bà Trưng, Thạch Thị Thanh\}. Với M1 và M3T, ngữ cảnh bắt đầu bằng tài liệu của đường Đinh Công Tráng đã trích ở trên, theo sau là các đoạn hoặc tài liệu khác cho đến khi đầy ngân sách. Hình~\ref{fig:same-segment-three-forms} vẽ đồ thị con quanh con đường này và cho thấy cùng một đoạn đường được viết thế nào trong từng loại ngữ cảnh.
+
+\input{sections/figures/same_segment_three_forms.tex}
+
+Với M3, ngữ cảnh là một đồ thị con (trích phần đầu; dòng mở đầu giải thích ký hiệu được lược bớt):
 
 \begin{ctx}
 n1 <-> n2 | Đinh Công Tráng | 249 m | P. Tân Định
@@ -149,7 +157,7 @@ Với M3N, cùng các cạnh đó được viết với tên giao lộ thay cho 
 [Hai Bà Trưng] <-> [Hai Bà Trưng / Đinh Công Tráng] | Hai Bà Trưng | 39 m | 2 làn | P. Tân Định / P. Xuân Hòa
 \end{ctx}
 
-Với M2, ngữ cảnh do LightRAG tạo gồm các thực thể và quan hệ mà LLM đã trích, mỗi mục là một đối tượng JSON:
+Với M2, ngữ cảnh do LightRAG tạo gồm các thực thể và quan hệ mà LLM đã trích, mỗi mục là một đối tượng JSON. Mục dưới đây là một mục trong ngữ cảnh của câu hỏi này, được chọn để cho thấy định dạng; nó mô tả một đường khác, vì LightRAG truy xuất cả những thực thể chỉ gần nghĩa với câu hỏi:
 
 \begin{ctx}
 {"entity": "Đường Pasteur", "type": "location", "description": "Đường Pasteur là một tuyến đường quan trọng tại trung tâm thành phố Hồ Chí Minh, giao cắt hoặc nối trực tiếp với nhiều tuyến đường lớn. Tuyến đường này giao với Đường Alexandre de Rhodes, đường Hàm Nghi, ..."}

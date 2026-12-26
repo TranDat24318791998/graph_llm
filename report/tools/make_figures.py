@@ -283,6 +283,54 @@ def draw_error_stages(scores: dict[str, list[dict]]) -> dict[str, dict[str, int]
     return counts
 
 
+def draw_evidence_use(scores: dict[str, list[dict]]) -> dict[str, tuple[int, int]]:
+    """Draw questions with full evidence and those answered correctly among them.
+
+    Returns, per level, the number of questions whose context holds all evidence
+    edges and the number of those that were answered correctly.
+    """
+    counts: dict[str, tuple[int, int]] = {}
+    for level, records in scores.items():
+        if level == "M0":
+            continue
+        sufficient = [record for record in records if record["evidence_recall"] == 1.0]
+        correct = sum(1 for record in sufficient if record["is_correct"])
+        counts[level] = (len(sufficient), correct)
+    levels = list(counts)
+    figure, axes = plt.subplots(figsize=(7.2, 3.0))
+    axes.bar(
+        levels,
+        [counts[level][0] for level in levels],
+        width=0.62,
+        color="#c6d4e6",
+        label="Ngữ cảnh đủ bằng chứng",
+    )
+    axes.bar(
+        levels,
+        [counts[level][1] for level in levels],
+        width=0.36,
+        color="#1f5fa8",
+        label="Trong đó trả lời đúng",
+    )
+    for position, level in enumerate(levels):
+        sufficient_count, correct_count = counts[level]
+        axes.text(
+            position,
+            sufficient_count + 8,
+            f"{correct_count}/{sufficient_count}\n{100 * correct_count / sufficient_count:.0f}%",
+            ha="center",
+            fontsize=7.5,
+        )
+    axes.set_ylabel("Số câu (trên 500)")
+    axes.set_ylim(0, 580)
+    axes.grid(axis="y", linewidth=0.3)
+    axes.set_axisbelow(True)
+    axes.legend(fontsize=7.5, ncol=2, loc="upper center", bbox_to_anchor=(0.5, 1.16), frameon=False)
+    figure.savefig(OUTPUT_DIRECTORY / "evidence_use.pdf", bbox_inches="tight")
+    plt.close(figure)
+    return counts
+
+
 def main() -> None:
     """Write every figure and print the numbers that were plotted."""
     OUTPUT_DIRECTORY.mkdir(parents=True, exist_ok=True)
@@ -292,6 +340,7 @@ def main() -> None:
     scores = load_scores()
     print("accuracy:", draw_accuracy(scores))
     print("error stages:", draw_error_stages(scores))
+    print("evidence use:", draw_evidence_use(scores))
 
 
 if __name__ == "__main__":

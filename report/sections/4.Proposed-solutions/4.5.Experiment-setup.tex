@@ -35,9 +35,9 @@ Nhúng & bge-m3 trên GPU & bge-m3 chạy CPU (cosine tối thiểu 0,9998 so v�
 \end{tabularx}
 \end{table}
 
-Kết quả của vòng này không được đặt chung bảng với kết quả của mô hình khác. Vòng chạy với mô hình dự kiến sẽ được thực hiện khi máy chủ được sửa.
+Vì mô hình khác với kế hoạch, kết quả của vòng này sẽ không được gộp hay so sánh trực tiếp với kết quả của các mô hình dự kiến. Vòng chạy với mô hình dự kiến sẽ được thực hiện khi máy chủ được sửa. Cũng cần lưu ý rằng trong vòng này cùng một mô hình vừa dựng đồ thị cho M2 vừa trả lời câu hỏi, khác với kế hoạch dùng hai mô hình; ảnh hưởng của việc này đến kết quả của M2 chưa được đo.
 
-Mô hình trả lời mỗi câu hỏi trong một lượt. Lời nhắc yêu cầu chỉ trả về một đối tượng JSON, không giải thích, và chế độ suy nghĩ của mô hình được tắt. Mô hình vì vậy không có chỗ để suy luận từng bước trước khi trả lời; mọi kết quả ở Mục~\ref{sec:results} cần được đọc trong điều kiện này. Mỗi lượt chỉ chạy một lần, với nhiệt độ 0; độ lặp lại giữa các lần chạy chưa được đo.
+Mô hình trả lời mỗi câu hỏi trong một lượt. Lời nhắc yêu cầu chỉ trả về một đối tượng JSON, không giải thích, và chế độ suy nghĩ của mô hình được tắt. Mô hình vì vậy không có chỗ để suy luận từng bước trước khi trả lời; mọi kết quả ở Mục~\ref{sec:results} cần được đọc trong điều kiện này. Mỗi lượt chỉ chạy một lần, với nhiệt độ 0; độ lặp lại giữa các lần chạy chưa được đo. Chế độ suy nghĩ tắt là thiết lập mặc định của máy chủ dùng chung mà vòng này dùng nhờ; đề tài không thay đổi thiết lập đó.
 
 \subsection{Cách chấm}
 
@@ -63,7 +63,7 @@ Lộ trình & L4 & Dãy đường dự đoán đi được hợp lệ trên đ�
 \end{tabularx}
 \end{table}
 
-Lộ trình được chấm trên đồ thị chứ không so chuỗi với đáp án chuẩn: chương trình tìm đường đi ngắn nhất bám theo đúng dãy tên đường mà mô hình nêu, có xét chiều lưu thông và cấm rẽ. Vì vậy một lộ trình khác đáp án chuẩn nhưng hợp lệ và dài tương đương vẫn được tính đúng. Trường hợp dãy đường chỉ đi được khi đi ngược chiều hoặc rẽ ở chỗ cấm được đếm riêng. Câu hỏi lộ trình yêu cầu cả dãy đường và tổng chiều dài, nhưng con số chiều dài mô hình nêu không tham gia quyết định đúng sai: chương trình tự đo chiều dài trên đồ thị, còn con số của mô hình chỉ được ghi thành một nhãn phụ (lệch không quá 10\% so với đáp án chuẩn). Khả năng cộng chiều dài được đo ở một đặc tả riêng. Một tên địa danh trong dãy đường không được coi là tên đường.
+Lộ trình được chấm trên đồ thị chứ không so chuỗi với đáp án chuẩn: chương trình tìm đường đi ngắn nhất bám theo đúng dãy tên đường mà mô hình nêu, có xét chiều lưu thông và cấm rẽ. Vì vậy một lộ trình khác đáp án chuẩn nhưng hợp lệ và dài tương đương vẫn được tính đúng. Trường hợp dãy đường chỉ đi được khi đi ngược chiều hoặc rẽ ở chỗ cấm được đếm riêng. Câu hỏi lộ trình yêu cầu cả dãy đường và tổng chiều dài, nhưng con số chiều dài mô hình nêu không tham gia quyết định đúng sai: chương trình tự đo chiều dài trên đồ thị, còn con số của mô hình chỉ được ghi thành một nhãn phụ (lệch không quá 10\% so với đáp án chuẩn). Khả năng cộng chiều dài được đo ở một đặc tả riêng. Một tên địa danh trong dãy đường không được coi là tên đường. Hai ngưỡng 10\% (độ dài) và 2\% (lộ trình) là đề xuất ban đầu của Thực tập 2; việc chọn ngưỡng sẽ được khảo sát kỹ hơn trong luận văn.
 
 \subsection{Phân loại lỗi theo khâu}
 

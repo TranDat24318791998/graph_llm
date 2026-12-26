@@ -48,7 +48,7 @@ Một \emph{đặc tả} gồm bốn phần: các ô trống (đường, phườ
 
 \paragraph{Lấy mẫu.} Mỗi đặc tả có hạn mức theo tầng để đáp án không lệch: câu hỏi có/không lấy một nửa ``có'', một nửa ``không''; câu hỏi liệt kê chia theo số phần tử của đáp án. Bộ sinh số ngẫu nhiên của mỗi đặc tả được suy ra từ một hạt giống chung và tên đặc tả. Trong cùng một dạng, mỗi con đường được giao cho một đặc tả để hạn chế một đường xuất hiện ở nhiều câu. Hai lần dựng cho kết quả giống nhau từng byte.
 
-\paragraph{Câu chữ.} Mỗi đặc tả có năm mẫu câu tiếng Việt viết sẵn (tổng cộng 250 mẫu), khác nhau về cách diễn đạt và giọng hỏi nhưng dùng chung các cụm từ cố định cho những khái niệm có định nghĩa (Bảng~\ref{tab:fixed-phrases}). Các mẫu câu do trợ lý Claude viết theo đặc tả và được đọc soát lại trên câu hỏi đã điền; việc học viên duyệt một mẫu 100 câu (20 câu mỗi dạng) là bước còn lại trước khi dùng bộ câu hỏi cho kết quả chính thức.
+\paragraph{Câu chữ.} Mỗi đặc tả có năm mẫu câu tiếng Việt viết sẵn (tổng cộng 250 mẫu), khác nhau về cách diễn đạt và giọng hỏi nhưng dùng chung các cụm từ cố định cho những khái niệm có định nghĩa (Bảng~\ref{tab:fixed-phrases}). Các mẫu câu do trợ lý Claude viết theo đặc tả và được đọc soát lại trên câu hỏi đã điền. Sau đó học viên đọc duyệt một mẫu 100 câu (20 câu mỗi dạng, chọn ngẫu nhiên với hạt giống cố định) theo ba tiêu chí: câu rõ nghĩa, câu tự nhiên, và đáp án khớp với câu hỏi. Kết quả là nhận xét chung của học viên trên cả mẫu, không phải bảng chấm từng câu: cả 100 câu đều rõ nghĩa và có đáp án khớp với câu hỏi; khoảng 80--85\% số câu đọc tự nhiên, số còn lại đúng nghĩa nhưng cách diễn đạt còn gượng.
 
 \begin{table}[htbp]
 \centering
@@ -72,7 +72,7 @@ Cụm từ cố định & Định nghĩa \\
 \subsection{Đối tượng được hỏi}
 
 \begin{itemize}
-  \item \textbf{Đường được nêu tên:} đường loại thông thường, tên không trùng với đường khác, không bị loại khi rà soát, không phải cầu hay đường dẫn lên cầu. Có 236 đường như vậy, trong đó 19 đường một chiều trên toàn tuyến.
+  \item \textbf{Đường được nêu tên:} đường loại thông thường, tên không trùng với đường khác, không bị loại khi rà soát, không phải cầu hay đường dẫn lên cầu. Có 236 đường như vậy: từ 291 đường thường, trừ 21 đường bị loại khi rà soát, 17 đường trùng tên, 16 cầu và đường dẫn lên cầu, và Công trường Lam Sơn. Trong 236 đường này có 19 đường một chiều trên toàn tuyến (Bảng~\ref{tab:direction-status} ghi 24 đường một chiều; 5 đường còn lại là cầu).
   \item \textbf{Giao lộ được nêu tên} bằng hai đường (``giao lộ giữa đường A và đường B'') chỉ khi hai đường đó gặp nhau ở đúng một giao lộ.
   \item \textbf{Phường được hỏi:} sáu phường ở Bảng~\ref{tab:askable-wards}.
   \item \textbf{Phạm vi được nói rõ một lần trong lời nhắc trả lời:} mọi độ dài, số đếm và giao lộ chỉ tính trong khu vực bản đồ; phường là phường theo địa giới có hiệu lực từ ngày 1/7/2025.
@@ -80,7 +80,29 @@ Cụm từ cố định & Định nghĩa \\
 
 \subsection{Các đặc tả và ví dụ}
 
-Bộ câu hỏi có 50 đặc tả: 10 đặc tả cho mỗi dạng L1, L2, L3; 9 đặc tả cho L4 và 11 đặc tả cho L5. Danh sách đầy đủ nằm ở Phụ lục~\ref{app:question-specifications}. Đáp án thuộc bảy kiểu: có/không, số, tên đường, tập tên đường, tên phường, chữ cái của phương án, và lộ trình (dãy tên đường kèm độ dài). Bảng~\ref{tab:question-examples} nêu một câu hỏi thật của mỗi dạng cùng đáp án và kích thước bằng chứng.
+Bộ câu hỏi có 50 đặc tả: 10 đặc tả cho mỗi dạng L1, L2, L3; 9 đặc tả cho L4 và 11 đặc tả cho L5. Danh sách đầy đủ nằm ở Phụ lục~\ref{app:question-specifications}. Đáp án thuộc bảy kiểu: có/không, số, tên đường, tập tên đường, tên phường, chữ cái của phương án, và lộ trình (dãy tên đường kèm độ dài). Mỗi dạng không chỉ gồm một kiểu câu: bên cạnh câu mở (nêu tên, liệt kê, tính số) còn có câu có/không và câu chọn một trong các phương án được nêu, để đo cùng một nội dung ở nhiều mức khó. Bảng~\ref{tab:answer-kinds} cho biết phân bố. Hai điểm cần nhớ khi đọc kết quả: chỉ 18 trong 100 câu L4 yêu cầu tự nêu lộ trình, còn 40 câu là câu có/không; và các câu có/không hoặc câu chọn phương án có thể được đoán đúng (mức đoán được tính ở Mục~\ref{sec:results}). Bảng~\ref{tab:question-examples} nêu một câu hỏi thật của mỗi dạng cùng đáp án và kích thước bằng chứng.
+
+\begin{table}[htbp]
+\centering
+\caption{Số câu hỏi theo dạng và kiểu đáp án.}
+\label{tab:answer-kinds}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Kiểu đáp án & L1 & L2 & L3 & L4 & L5 & Tổng \\
+\midrule
+Có/không & 50 & 20 & 10 & 40 & -- & 120 \\
+Số (số đếm hoặc độ dài) & 20 & -- & 10 & 22 & 58 & 110 \\
+Tập tên đường & -- & 60 & 30 & -- & 14 & 104 \\
+Tên đường & 10 & 20 & 50 & 10 & 8 & 98 \\
+Tên phường & 10 & -- & -- & -- & 20 & 30 \\
+Chữ cái của phương án & 10 & -- & -- & 10 & -- & 20 \\
+Lộ trình & -- & -- & -- & 18 & -- & 18 \\
+\midrule
+Tổng & 100 & 100 & 100 & 100 & 100 & 500 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{table}[htbp]
 \centering
@@ -104,13 +126,13 @@ Mỗi câu hỏi được lưu thành một bản ghi có cấu trúc: mã câu 
 
 \subsection{Kiểm tra độ tin cậy}
 
-Độ tin cậy của bộ câu hỏi dựa trên bốn lớp kiểm tra.
+Ngoài lượt duyệt mẫu này, độ tin cậy của bộ câu hỏi dựa trên bốn lớp kiểm tra bằng chương trình và bằng trợ lý.
 
 \begin{enumerate}
   \item \textbf{Kiểm thử đơn vị trên bản đồ nhỏ dựng tay.} Chương trình tính đáp án của mọi đặc tả được kiểm thử trên các đồ thị nhỏ mà đáp án kiểm được bằng mắt (có hai phường, đường đôi, đường ranh giới, công trường, cầu, một lộ trình đổi vì cấm rẽ và một lộ trình đổi vì đường một chiều).
   \item \textbf{Kiểm tra tự động ở mỗi lần dựng:} giá trị ô trống có mặt trong câu; bộ chấm chấp nhận đáp án chuẩn; bằng chứng khác rỗng và nằm trong đồ thị; mọi đường được nêu tên đều thuộc tập được phép hỏi; không trùng câu; không cặp điểm đầu--cuối nào của L4 dùng hai lần.
-  \item \textbf{Tính lại đáp án độc lập.} Hai chương trình kiểm tra do hai phiên làm việc riêng của trợ lý Claude viết, không được đọc mã sinh câu hỏi, tính lại đáp án của toàn bộ 500 câu. Trên bản dựng thử đầu, 499/500 câu khớp; câu không khớp phụ thuộc một quy ước đo chưa viết ra (vị trí của một giao lộ gồm hai nút cách nhau 48 m). Sau khi ghi quy ước thành văn và loại những ứng viên nhạy với quy ước này, 500/500 câu của bản cuối khớp. Thuật toán Dijkstra có xét cấm rẽ được viết lại độc lập và khớp với thư viện trên 110 lộ trình.
-  \item \textbf{Soát câu chữ.} Toàn bộ 500 câu đã điền được đọc lại, không kèm đáp án, đối chiếu với định nghĩa của đặc tả. Lượt soát tìm ra bốn lỗi có hệ thống và năm lỗi đơn lẻ, tất cả được sửa ở mức mẫu câu hoặc điều kiện hợp lệ, không sửa tay câu nào. Ví dụ: từ ``cắt'' loại mất các đường kết thúc ở ngã ba trong khi đáp án tính theo ``giao với''; ``đi qua phường'' chưa được định nghĩa cho đường chạy dọc ranh giới ở phần lớn mẫu câu.
+  \item \textbf{Tính lại đáp án bằng chương trình viết riêng.} Hai chương trình kiểm tra được viết lại từ đặc tả, không đọc mã sinh câu hỏi, và tính lại đáp án của toàn bộ 500 câu. Cả hai do trợ lý Claude viết trong hai phiên làm việc riêng; đây là kiểm tra chéo giữa các cách cài đặt, chưa phải kiểm tra của người. Trên bản dựng thử đầu, 499/500 câu khớp; câu không khớp phụ thuộc một quy ước đo chưa viết ra (vị trí của một giao lộ gồm hai nút cách nhau 48 m). Sau khi ghi quy ước thành văn và loại những ứng viên nhạy với quy ước này, 500/500 câu của bản cuối khớp. Thuật toán Dijkstra có xét cấm rẽ được viết lại độc lập và khớp với thư viện trên 110 lộ trình.
+  \item \textbf{Soát câu chữ.} Toàn bộ 500 câu đã điền được đọc lại, không kèm đáp án, đối chiếu với định nghĩa của đặc tả. Lượt soát tìm ra bốn lỗi có hệ thống và năm lỗi đơn lẻ, tất cả được sửa ở mức mẫu câu hoặc điều kiện hợp lệ, không sửa tay câu nào. Ví dụ: một số mẫu câu dùng từ ``cắt'', khiến người đọc không tính các đường chỉ chạm vào ở ngã ba, trong khi đáp án được tính theo định nghĩa ``giao với'' (có tính ngã ba); ``đi qua phường'' chưa được định nghĩa cho đường chạy dọc ranh giới ở phần lớn mẫu câu.
 \end{enumerate}
 
 Bộ câu hỏi được đóng băng ngày 06/12/2026. Tệp kê khai đi kèm ghi hạt giống, phiên bản đồ thị và lớp phường cùng mã kiểm của chúng, và mã kiểm của tệp cấu hình và các tệp mẫu câu, nên bộ câu hỏi dựng lại được chính xác.
@@ -118,8 +140,8 @@ Bộ câu hỏi được đóng băng ngày 06/12/2026. Tệp kê khai đi kèm 
 \subsection{Giới hạn của bộ câu hỏi}
 
 \begin{itemize}
-  \item \textbf{Câu chữ do mô hình viết và mô hình soát.} Lượt duyệt của người chưa thực hiện ở thời điểm viết báo cáo.
-  \item \textbf{Ít đường một chiều.} Chỉ có 19 đường một chiều trên toàn tuyến được phép nêu tên, nên các câu L3 lặp lại trên cùng một số đường.
+  \item \textbf{Câu chữ do mô hình viết, một phần chưa tự nhiên.} Trong mẫu 100 câu học viên đã duyệt, khoảng 15--20\% số câu diễn đạt chưa tự nhiên. Lượt duyệt do một người thực hiện và cho nhận xét chung trên mẫu, không chấm từng câu; 400 câu còn lại mới được trợ lý soát.
+  \item \textbf{Ít đường một chiều.} Chỉ có 19 đường một chiều trên toàn tuyến được phép nêu tên, nên các câu L3 lặp lại trên cùng một số đường (80 câu L3 về đường một chiều dùng 17 trong 19 đường này).
   \item \textbf{Cấm rẽ đóng vai trò nhỏ.} Trong 100 câu L4 chỉ có 6 câu có đáp án thay đổi khi bỏ qua cấm rẽ; ngược lại, 80 câu có đáp án thay đổi khi bỏ qua chiều lưu thông.
   \item \textbf{Loại bỏ lộ trình qua cấm rẽ theo giờ.} Khoảng 30\% cặp điểm của L4 bị loại để đáp án không phụ thuộc giờ trong ngày.
   \item \textbf{Câu hỏi dùng đúng tên trong đồ thị.} Không có câu nào dùng tên viết tắt, tên cũ hay sai dấu, nên bộ câu hỏi chưa kiểm tra được khâu nhận diện tên đường.

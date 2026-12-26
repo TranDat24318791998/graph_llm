@@ -5,7 +5,9 @@
 
 Đề tài của luận văn là ``\thesistitlevi''. Bài toán được phát biểu như sau. Cho một đồ thị mạng lưới đường $G$ và một tập câu hỏi tiếng Việt $Q$ có đáp án tính được từ $G$. Luận văn giữ nguyên tri thức ($G$) và LLM trả lời, chỉ thay đổi cách đưa $G$ cho LLM, để xác định cách nào cho độ chính xác cao nhất với từng dạng câu hỏi và với chi phí bao nhiêu, và khi trả lời sai thì lỗi phát sinh ở khâu nào. Từ các kết quả đó, luận văn đề xuất một phương pháp chọn cách đưa đồ thị vào theo từng câu hỏi.
 
-Luận văn xét năm cách biểu diễn (Bảng~\ref{tab:representations-overview}) và năm dạng câu hỏi (Bảng~\ref{tab:question-types-overview}).
+Luận văn xét năm cách biểu diễn (Bảng~\ref{tab:representations-overview}) và năm dạng câu hỏi (Bảng~\ref{tab:question-types-overview}). Hình~\ref{fig:five-representations} minh họa năm cách biểu diễn trên cùng một câu hỏi.
+
+\input{sections/figures/five_representations.tex}
 
 \begin{table}[htbp]
 \centering
@@ -26,17 +28,17 @@ M4 & Công cụ & Kết quả của các hàm hoặc truy vấn mà LLM gọi tr
 
 \begin{table}[htbp]
 \centering
-\caption{Năm dạng câu hỏi, xếp theo độ khó tăng dần.}
+\caption{Năm dạng câu hỏi, xếp theo độ khó tăng dần. Mỗi dạng gồm nhiều kiểu câu (câu mở, câu có/không, câu chọn phương án); cột ví dụ chỉ nêu một kiểu. Phân bố thật ở Bảng~\ref{tab:answer-kinds}.}
 \label{tab:question-types-overview}
 \begin{tabularx}{\textwidth}{@{}lL{0.3\textwidth}Y@{}}
 \toprule
 Mã & Dạng & Ví dụ \\
 \midrule
-L1 & Thuộc tính của một đường & Đường X là đường một chiều hay hai chiều? \\
+L1 & Thuộc tính của một hoặc hai đường (chiều, độ dài, phường) & Đường X là đường một chiều hay hai chiều? \\
 L2 & Quan hệ kề nhau & Những đường nào giao với đường X? \\
 L3 & Nhiều bước, có xét chiều lưu thông & Đi đúng chiều trên đường một chiều X từ giao lộ với đường Y, giao lộ tiếp theo là với đường nào? \\
-L4 & Lộ trình hợp lệ ngắn nhất & Ô tô đi từ giao lộ A đến giao lộ B qua những đường nào? \\
-L5 & Tổng hợp trên một khu vực & Phường P có bao nhiêu đường một chiều? \\
+L4 & Câu hỏi về lộ trình hợp lệ ngắn nhất & Ô tô đi từ giao lộ A đến giao lộ B qua những đường nào? \\
+L5 & Tổng hợp trên một phường hoặc trên mọi đường giao với một đường & Phường P có bao nhiêu đường một chiều? \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -48,7 +50,7 @@ Luận văn trả lời bốn câu hỏi nghiên cứu.
 \begin{description}
   \item[RQ1.] Với mỗi dạng câu hỏi, cách biểu diễn nào cho độ chính xác cao nhất, và với chi phí bao nhiêu?
   \item[RQ2.] Khi trả lời sai, nguyên nhân là không lấy được thông tin cần thiết, hay LLM đã có thông tin mà không dùng được?
-  \item[RQ3.] Khi LLM tự dựng đồ thị từ văn bản (M2), các sự kiện cần để trả lời câu hỏi được giữ đúng, bị mất, hay bị sai lệch, đặc biệt là chiều lưu thông?
+  \item[RQ3.] Khi LLM tự dựng đồ thị từ văn bản (M2), các dữ kiện cần để trả lời câu hỏi được giữ đúng, bị mất, hay bị sai lệch, đặc biệt là chiều lưu thông?
   \item[RQ4.] Có thể thiết kế một phương pháp chính xác hơn hoặc rẻ hơn cách biểu diễn đơn lẻ tốt nhất không?
 \end{description}
 
@@ -85,7 +87,7 @@ Thiết kế của luận văn & Thực tập 2 \\
 \midrule
 Đồ thị mạng lưới đường của nhiều khu vực & Một vùng khoảng $3{,}6 \times 4{,}7$ km quanh Quận 1 cũ, đủ mọi cấp đường ô tô đi được \\
 Khoảng 400 câu hỏi mỗi dạng, chia tập phát triển và tập kiểm tra & 500 câu, 100 câu mỗi dạng, đều thuộc tập phát triển \\
-Năm cách biểu diễn M0--M4 & M0, M1, M2, M3 và hai biến thể của M3; chưa làm M4 \\
+Năm cách biểu diễn M0--M4 & M0, M1, M2, M3 và hai biến thể của M3 (M3N: nút ghi bằng tên giao lộ; M3T: văn bản được chọn theo đồ thị); chưa làm M4 \\
 Mỗi cách biểu diễn được khảo sát nhiều cấu hình & Mỗi cách một cấu hình; kết quả ở mức thăm dò \\
 Các thí nghiệm bóc tách A1--A5 & A1 (cho sẵn bằng chứng) và bản đầu của A2 (đối chiếu đồ thị do LLM dựng); chưa làm A3 (cách viết đồ thị), A4 (kích thước đồ thị), A5 (thành phố thứ hai) \\
 Phương pháp đề xuất cho RQ4 & Chưa làm; căn cứ ban đầu nêu ở Mục~\ref{sec:discussion} \\

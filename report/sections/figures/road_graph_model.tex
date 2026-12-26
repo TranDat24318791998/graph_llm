@@ -1,0 +1,40 @@
+% A small piece of a street map and the directed multigraph that models it (Section 3.1).
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  vertex/.style={circle, draw, fill=white, inner sep=1.5pt, font=\scriptsize, minimum size=0.5cm},
+  road/.style={line width=7pt, black!18, line cap=round},
+  edge/.style={-{Stealth}, semithick},
+  lbl/.style={font=\scriptsize}]
+% (a) the map
+\begin{scope}
+\draw[road] (0,0) -- (5,0);
+\draw[road] (2.5,-1.6) -- (2.5,1.6);
+\node[lbl] at (0.9,0.32) {đường A};
+\node[lbl, rotate=90] at (2.15,1.05) {đường B};
+\draw[-{Stealth}, thick] (2.5,-1.35) -- (2.5,-0.55);
+\draw[-{Stealth}, thick] (2.5,0.55) -- (2.5,1.35);
+\node[lbl, align=left] at (3.75,-1.0) {B là đường\\một chiều};
+\node[lbl] at (2.5,-2.1) {(a) Bản đồ};
+\end{scope}
+% (b) the graph
+\begin{scope}[xshift=7.2cm]
+\node[vertex] (v1) at (0,0) {1};
+\node[vertex] (v2) at (2.5,0) {2};
+\node[vertex] (v3) at (5,0) {3};
+\node[vertex] (v4) at (2.5,-1.6) {4};
+\node[vertex] (v5) at (2.5,1.6) {5};
+\draw[edge] (v1) to[bend left=14] (v2);
+\draw[edge] (v2) to[bend left=14] (v1);
+\draw[edge] (v2) to[bend left=14] (v3);
+\draw[edge] (v3) to[bend left=14] (v2);
+\draw[edge] (v4) -- (v2);
+\draw[edge] (v2) -- (v5);
+\node[draw, rounded corners, font=\scriptsize, align=left, fill=black!6] (attr) at (5.1,1.45) {cạnh $(2, 5, 0)$\\\texttt{name = B}\\\texttt{length = 120}\\\texttt{oneway = True}};
+\draw[densely dotted] (attr.west) -- (2.55,0.95);
+\node[lbl] at (2.5,-2.1) {(b) Đồ thị có hướng};
+\end{scope}
+\end{tikzpicture}
+\caption[Từ bản đồ đến đồ thị có hướng.]{Từ bản đồ đến đồ thị có hướng (ví dụ minh họa). Mỗi giao lộ hoặc điểm cụt là một nút. Mỗi đoạn của đường hai chiều A thành hai cạnh ngược nhau; mỗi đoạn của đường một chiều B thành một cạnh theo chiều được phép. Mỗi cạnh mang các thuộc tính của đoạn đường.}
+\label{fig:road-graph-model}
+\end{figure}

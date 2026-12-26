@@ -74,7 +74,7 @@ Built during the exploratory work of November 2026. None of the accuracy numbers
 - [x] Automatic checks of every question: all slot names present and spelled exactly, required conditions stated, wording consistent with the specification, one unambiguous answer
 - [x] Independent second pass: a separate check that re-derives the specification from the wording alone and compares it with the stored one; disagreements are fixed or dropped and counted
 - [x] Review sheet of 100 questions (20 per type, random, fixed seed) for the owner, with the three criteria of proposal Section 6.3
-- [ ] Owner review of the 100 questions (not blocking); result added to the report
+- [x] Owner review of the 100 questions (not blocking); result added to the report (2026-12-14: overall judgement, C1 100%, C2 about 80-85%, C3 100%)
 - [x] Benchmark version frozen in `data/benchmark/` with a manifest
 
 ### 1.3 Knowledge sources for the methods

@@ -38,3 +38,6 @@ runs_smoke/
 
 # LaTeX build output of the thesis report
 report/build/
+
+# Downloaded copies of cited works (publishers' copyright; see refs/README.md)
+refs/pdf/

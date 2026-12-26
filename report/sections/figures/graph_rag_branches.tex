@@ -1,0 +1,31 @@
+% Three ways a graph enters the answering process (Section 3.3).
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.42cm,
+  box/.style={draw, rounded corners, align=center, font=\footnotesize, minimum height=0.9cm, text width=4.0cm},
+  data/.style={box, fill=black!6},
+  arrow/.style={-{Stealth}}]
+\node[data] (a1) {Văn bản};
+\node[box, below=of a1] (a2) {LLM trích thực thể và quan hệ};
+\node[data, below=of a2] (a3) {Đồ thị do LLM dựng};
+\node[box, below=of a3] (a4) {Truy xuất thực thể, quan hệ, đoạn văn liên quan đến câu hỏi};
+\node[box, below=of a4] (a5) {LLM đọc ngữ cảnh và trả lời};
+\node[data, right=0.6cm of a1] (b1) {Đồ thị có sẵn};
+\node[box, below=of b1] (b2) {Tìm thực thể được nêu trong câu hỏi};
+\node[box, below=of b2] (b3) {Chọn đồ thị con quanh các thực thể đó};
+\node[box, below=of b3] (b4) {Viết đồ thị con thành chữ (danh sách cạnh, bộ ba, câu văn)};
+\node[box, below=of b4] (b5) {LLM đọc ngữ cảnh và trả lời};
+\node[data, right=0.6cm of b1] (c1) {Đồ thị có sẵn};
+\node[box, below=of c1] (c2) {LLM viết một lời gọi hàm hoặc câu truy vấn};
+\node[box, below=of c2] (c3) {Chương trình thực thi trên đồ thị};
+\node[box, below=of c3] (c4) {Kết quả trả về cho LLM};
+\node[box, below=of c4] (c5) {LLM trả lời từ kết quả};
+\foreach \c in {a,b,c} {\foreach \i/\j in {1/2,2/3,3/4,4/5} {\draw[arrow] (\c\i) -- (\c\j);}}
+\node[font=\footnotesize\bfseries, align=center, above=0.15cm of a1] {(a) Dựng đồ thị\\từ văn bản (M2)};
+\node[font=\footnotesize\bfseries, align=center, above=0.15cm of b1] {(b) Dùng đồ thị\\có sẵn (M3)};
+\node[font=\footnotesize\bfseries, align=center, above=0.15cm of c1] {(c) Truy vấn bằng\\công cụ (M4)};
+\end{tikzpicture}
+\caption[Ba cách đồ thị tham gia vào việc trả lời câu hỏi.]{Ba cách đồ thị tham gia vào việc trả lời câu hỏi, và cách biểu diễn tương ứng trong đề tài. Ở (a) và (b), LLM đọc đồ thị dưới dạng chữ; ở (c), phần tính toán trên đồ thị do chương trình đảm nhiệm.}
+\label{fig:graph-rag-branches}
+\end{figure}

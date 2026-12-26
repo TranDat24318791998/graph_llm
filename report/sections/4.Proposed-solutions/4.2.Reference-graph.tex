@@ -7,9 +7,9 @@
 
 \begin{enumerate}
   \item \textbf{OpenStreetMap là chuẩn đối chiếu.} Hình học, chiều lưu thông, tên đường, số làn và cấp đường lấy nguyên từ OpenStreetMap và không được sửa. Khi dữ liệu có vẻ lệch thực tế, trường hợp đó được ghi lại và các câu hỏi tránh con đường đó.
-  \item \textbf{Cách hiểu phải khớp với cách người dân hiểu.} OpenStreetMap ghi các đoạn và các điểm; người hỏi thì nói về con đường và giao lộ. Các quy tắc chuyển từ mức này sang mức kia được viết ra, cài đặt một lần, và kiểm thử trên các trường hợp nhỏ dựng tay.
+  \item \textbf{Cách hiểu phải khớp với cách người dân hiểu.} OpenStreetMap ghi các đoạn và các điểm; người hỏi thì nói về con đường và giao lộ (ví dụ ``Nguyễn Huệ giao với Lê Lợi, dù trong dữ liệu chỗ đó là nhiều nút và nhiều đoạn). Các quy tắc chuyển từ mức này sang mức kia được viết ra, cài đặt một lần, và kiểm thử trên các trường hợp nhỏ dựng tay.
   \item \textbf{Quy tắc trước, ngoại lệ sau.} Một ngoại lệ chỉ được dùng khi quy tắc không quyết định được, phải có lý do viết ra, và được đếm.
-  \item \textbf{Không gộp chỉ vì gần nhau.} Các nút chỉ được gộp dọc theo những cạnh nối ngắn; nếu gộp theo khoảng cách, một cây cầu vượt qua một con đường sẽ bị coi là giao lộ.
+  \item \textbf{Không gộp nút thành giao lộ chỉ vì chúng gần nhau.} Các nút chỉ được gộp khi có cạnh ngắn nối chúng (các ngưỡng ở mục Lớp giao lộ); nếu gộp theo khoảng cách, một cây cầu vượt qua một con đường sẽ bị coi là giao lộ.
   \item \textbf{Tìm đường trên cạnh gốc.} Giao lộ và con đường là các lớp đặt lên trên lớp cạnh. Đường đi ngắn nhất và việc kiểm tra tính hợp lệ luôn dùng từng cạnh có hướng của OpenStreetMap.
 \end{enumerate}
 
@@ -26,7 +26,7 @@ Hình~\ref{fig:graph-build} tóm tắt các bước dựng đồ thị; các m�
 \node[box, below=of osm] (snapshot) {Bản chụp mạng đường\\9.042 nút, 14.700 cạnh};
 \node[box, right=of snapshot] (restrictions) {Quy định cấm rẽ\\347 quan hệ};
 \node[box, left=of snapshot] (wards) {Ranh giới phường\\18 phường};
-\node[box, below=of snapshot] (simplify) {Giản lược có giữ ranh giới\\2.285 nút, 4.799 cạnh};
+\node[box, below=of snapshot] (simplify) {Giản lược, không nối các đoạn khác thuộc tính: 2.285 nút, 4.799 cạnh};
 \node[box, below=of simplify] (scc) {Thành phần liên thông mạnh lớn nhất: 2.169 nút, 4.651 cạnh};
 \node[box, below left=0.55cm and -1.6cm of scc] (streets) {Lớp con đường\\528 đường};
 \node[box, below right=0.55cm and -1.6cm of scc] (junctions) {Lớp giao lộ\\1.247 giao lộ};
@@ -61,7 +61,7 @@ Mạng đường được tải bằng OSMnx 2.1.2~\cite{boeing2017osmnx} với 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.78\textwidth]{study_area.pdf}
-\caption[Vùng nghiên cứu và đồ thị chuẩn.]{Vùng nghiên cứu và đồ thị chuẩn (2.169 nút, 4.651 cạnh có hướng). Đoạn một chiều được vẽ bằng nét đậm, đoạn hai chiều bằng nét mảnh. Đoạn một chiều gồm cả hai bên của đường đôi có dải phân cách, vì OpenStreetMap vẽ mỗi bên thành một tuyến một chiều. Tên phường được ghi cho sáu phường dùng trong câu hỏi.}
+\caption[Vùng nghiên cứu và đồ thị chuẩn.]{Vùng nghiên cứu và đồ thị chuẩn (2.169 nút, 4.651 cạnh có hướng). Đoạn một chiều của đường thường được vẽ màu đỏ, nét đậm; đoạn hai chiều màu xám đậm, nét mảnh; hẻm, đường nội bộ và đoạn không tên màu xám nhạt; ranh giới phường là nét đứt màu xanh. Đoạn một chiều gồm cả hai bên của đường đôi có dải phân cách, vì OpenStreetMap vẽ mỗi bên thành một tuyến một chiều. Tên phường (theo địa giới có hiệu lực từ ngày 1/7/2025) được ghi cho sáu phường dùng trong câu hỏi.}
 \label{fig:study-area}
 \end{figure}
 
@@ -88,7 +88,9 @@ Một \emph{con đường} là tập các cạnh cùng tên tạo thành một t
 
 Kết quả có 528 con đường: 299 đường thường (kể cả 8 địa danh), 212 hẻm và 17 đường nội bộ. Ngoài ra có 660 cạnh không tên, chủ yếu là làn rẽ và đoạn nối trong giao lộ.
 
-\paragraph{Chiều lưu thông của một con đường.} OpenStreetMap vẽ một đường đôi có dải phân cách thành hai tuyến một chiều song song. Nếu chỉ nhìn từng cạnh thì đường Nguyễn Huệ hay Lê Lợi sẽ bị coi là ``một chiều'', trái với cách hiểu thông thường. Vì vậy mỗi cạnh của một con đường được xếp vào một trong ba nhóm: \emph{hai chiều} (có cạnh ngược lại của cùng con đường giữa hai nút đó); \emph{một bên của đường đôi} (cạnh một chiều, và trong vòng 40 m tính từ điểm giữa có một cạnh một chiều khác của cùng con đường chạy theo hướng ngược lại); \emph{một chiều} (các trường hợp còn lại). Từ đó mỗi con đường có một trong bốn trạng thái ở Bảng~\ref{tab:direction-status}.
+\paragraph{Chiều lưu thông của một con đường.} OpenStreetMap vẽ một đường đôi có dải phân cách thành hai tuyến một chiều song song. Nếu chỉ nhìn từng cạnh thì đường Nguyễn Huệ hay Lê Lợi sẽ bị coi là ``một chiều'', trái với cách hiểu thông thường. Vì vậy mỗi cạnh của một con đường được xếp vào một trong ba nhóm: \emph{hai chiều} (có cạnh ngược lại của cùng con đường giữa hai nút đó); \emph{một bên của đường đôi} (cạnh một chiều, và trong vòng 40 m tính từ điểm giữa có một cạnh một chiều khác của cùng con đường chạy theo hướng ngược lại); \emph{một chiều} (các trường hợp còn lại). Hình~\ref{fig:carriageway-classes} minh họa ba nhóm này. Từ đó mỗi con đường có một trong bốn trạng thái ở Bảng~\ref{tab:direction-status}.
+
+\input{sections/figures/carriageway_classes.tex}
 
 \begin{table}[htbp]
 \centering
@@ -106,7 +108,7 @@ Hỗn hợp & Các trường hợp khác, ví dụ có đoạn một chiều và
 \end{tabularx}
 \end{table}
 
-Câu hỏi về chiều lưu thông không hỏi các đường ``hỗn hợp'', vì câu trả lời một chiều hay hai chiều không rõ ràng với chúng. \textbf{Chiều dài của một con đường} được tính theo tim đường: cạnh hai chiều và cạnh thuộc đường đôi tính một nửa (vì mỗi đoạn được vẽ bằng hai cạnh), cạnh một chiều tính đủ. Tổng chiều dài tim đường của các đường thường là 161,9 km.
+Câu hỏi về chiều lưu thông không hỏi các đường ``hỗn hợp'', vì câu trả lời một chiều hay hai chiều không rõ ràng với chúng. \textbf{Chiều dài của một con đường} được tính theo tim đường, tức mỗi đoạn đường chỉ tính một lần dù được vẽ bằng một hay hai cạnh: cạnh hai chiều và cạnh thuộc đường đôi tính một nửa (vì mỗi đoạn được vẽ bằng hai cạnh), cạnh một chiều tính đủ. Tổng chiều dài tim đường của các đường thường là 161,9 km.
 
 \subsection{Lớp giao lộ}
 
@@ -152,7 +154,7 @@ Câu hỏi dạng L5 tổng hợp trên một khu vực có tên, nên đồ th�
 
 \paragraph{Nguồn.} Ranh giới phường lấy từ OpenStreetMap, là các quan hệ ranh giới hành chính mang tên phường sau đợt sắp xếp đơn vị hành chính năm 2025. Có 18 phường chạm vào hình chữ nhật; chúng phủ kín vùng, không chồng lấn và không có khe hở. Ranh giới được truy vấn theo trạng thái dữ liệu tại đúng thời điểm tải bản chụp mạng đường, nên ranh giới và mạng đường mô tả cùng một trạng thái của OpenStreetMap.
 
-\paragraph{Khó khăn chính: ranh giới phường thường chạy dọc theo một con đường.} Ví dụ đường Trần Hưng Đạo là ranh giới giữa phường Bến Thành và phường Cầu Ông Lãnh. Nét vẽ ranh giới và nét vẽ tim đường là hai nét riêng, cách nhau một hai mét, nên nếu gán theo vị trí thì con đường rơi vào một trong hai phường một cách ngẫu nhiên. Có 24 đường thường ở trong tình huống này.
+\paragraph{Khó khăn chính: ranh giới phường thường chạy dọc theo một con đường.} Ví dụ đường Trần Hưng Đạo là ranh giới giữa phường Bến Thành và phường Cầu Ông Lãnh. Nét vẽ ranh giới và nét vẽ tim đường là hai nét riêng, lệch nhau khoảng 1--2 m, nên nếu gán thuần theo vị trí thì con đường bị xếp vào một trong hai phường một cách tùy tiện, phụ thuộc vào sai số của nét vẽ. Có 24 đường thường ở trong tình huống này.
 
 \paragraph{Quy tắc gán.} Hình học được tính bằng mét (hệ tọa độ UTM múi 48N).
 \begin{enumerate}

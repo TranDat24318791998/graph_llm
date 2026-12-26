@@ -1,0 +1,38 @@
+% The three classes of edges of a street (Section 4.2).
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  dot/.style={circle, fill, inner sep=1.3pt},
+  edge/.style={-{Stealth}, semithick},
+  lbl/.style={font=\scriptsize, align=left, anchor=west}]
+\node[font=\scriptsize\bfseries, anchor=west] at (-0.2,1.0) {Trong OpenStreetMap};
+\node[font=\scriptsize\bfseries, anchor=west] at (5.2,1.0) {Nhóm cạnh trong đồ thị chuẩn};
+\node[font=\scriptsize\bfseries, anchor=west] at (10.6,1.0) {Chiều dài tim đường};
+% two-way
+\node[dot] (a1) at (0,0) {}; \node[dot] (a2) at (3.6,0) {};
+\draw[edge] (a1) to[bend left=9] (a2); \draw[edge] (a2) to[bend left=9] (a1);
+\node[lbl] at (5.2,0) {\emph{Hai chiều}: hai cạnh ngược nhau\\giữa cùng hai nút};
+\node[lbl] at (10.6,0) {mỗi cạnh tính một nửa};
+% divided
+\begin{scope}[yshift=-1.7cm]
+\fill[black!12] (0,-0.12) rectangle (3.6,0.12);
+\node[dot] (b1) at (0,0.3) {}; \node[dot] (b2) at (3.6,0.3) {};
+\node[dot] (b3) at (0,-0.3) {}; \node[dot] (b4) at (3.6,-0.3) {};
+\draw[edge] (b1) -- (b2); \draw[edge] (b4) -- (b3);
+\draw[|<->|, thin] (3.95,0.3) -- (3.95,-0.3);
+\node[font=\tiny, anchor=west] at (3.98,0) {$\leq 40$ m};
+\node[font=\tiny] at (1.8,0) {dải phân cách};
+\node[lbl] at (5.2,0) {\emph{Một bên của đường đôi}: cạnh\\một chiều, có cạnh một chiều\\ngược hướng của cùng con\\đường ở gần};
+\node[lbl] at (10.6,0) {mỗi cạnh tính một nửa};
+\end{scope}
+% one-way
+\begin{scope}[yshift=-3.3cm]
+\node[dot] (c1) at (0,0) {}; \node[dot] (c2) at (3.6,0) {};
+\draw[edge] (c1) -- (c2);
+\node[lbl] at (5.2,0) {\emph{Một chiều}: các cạnh một chiều\\còn lại};
+\node[lbl] at (10.6,0) {cạnh tính đủ};
+\end{scope}
+\end{tikzpicture}
+\caption[Ba nhóm cạnh của một con đường.]{Ba nhóm cạnh của một con đường. OpenStreetMap vẽ đường đôi thành hai tuyến một chiều song song; đồ thị chuẩn nhận ra trường hợp này để không gọi nhầm đường Nguyễn Huệ hay Lê Lợi là đường một chiều, và để không tính chiều dài con đường hai lần.}
+\label{fig:carriageway-classes}
+\end{figure}

@@ -4,7 +4,7 @@
 \begin{itemize}
   \item \textbf{Dữ liệu.} Mạng đường ô tô trong một hình chữ nhật cố định ở trung tâm Thành phố Hồ Chí Minh, lấy từ OpenStreetMap ngày 24/11/2026. Dữ liệu là tĩnh; đề tài không xét giao thông theo thời gian thực.
   \item \textbf{Độ đúng.} ``Đáp án đúng'' nghĩa là đúng theo dữ liệu OpenStreetMap đã đóng băng, chưa phải đúng theo thực địa. Phép so sánh giữa các cách biểu diễn không phụ thuộc vào độ lệch này vì mọi cách dùng chung một nguồn.
-  \item \textbf{Câu hỏi.} Tiếng Việt, sinh từ đặc tả; câu chữ viết sẵn thành mẫu câu, không dùng LLM khi sinh.
+  \item \textbf{Câu hỏi.} Tiếng Việt, sinh từ đặc tả. Chương trình sinh câu hỏi không gọi LLM: câu chữ lấy từ các mẫu câu soạn trước (với sự hỗ trợ của trợ lý lập trình, Mục~\ref{sec:question-set}).
   \item \textbf{Mô hình.} LLM mã nguồn mở chạy trên máy chủ của nhóm, không dùng dịch vụ thương mại để trả lời.
   \item \textbf{Mức độ của kết quả.} Mỗi cách biểu diễn chạy một cấu hình với một mô hình. Theo quy tắc của đề tài, kết quả như vậy là \emph{thăm dò}: dùng để kiểm tra quy trình và hình thành giả thuyết, chưa dùng để kết luận cách nào hơn cách nào.
   \item \textbf{Ngoài phạm vi của Thực tập 2.} Cách biểu diễn M4 (công cụ), phương pháp đề xuất cho RQ4, tập kiểm tra, và việc đối chiếu đồ thị với thực địa.

@@ -1,7 +1,7 @@
 \section{Tóm tắt kết quả}
 \label{sec:summary}
 
-Thực tập 2 đã đáp ứng ba yêu cầu đặt ra.
+Mục này tóm tắt kết quả theo ba yêu cầu của Thực tập 2 (Bảng~\ref{tab:internship-requirements}).
 
 \paragraph{Đề tài đã được xác định.} Luận văn so sánh có kiểm soát các cách biểu diễn một đồ thị mạng lưới đường cho LLM để trả lời câu hỏi tiếng Việt, với bốn câu hỏi nghiên cứu: cách nào phù hợp với dạng câu hỏi nào (RQ1), lỗi sinh ra ở khâu nào (RQ2), đồ thị do LLM tự dựng giữ được gì (RQ3), và một phương pháp tốt hơn hoặc rẻ hơn cách đơn lẻ tốt nhất (RQ4). Khảo sát công trình liên quan xác định năm khoảng trống mà luận văn hướng tới (Bảng~\ref{tab:research-gaps}).
 
@@ -15,11 +15,11 @@ Thực tập 2 đã đáp ứng ba yêu cầu đặt ra.
 
 \paragraph{Các phát hiện sơ bộ.}
 \begin{enumerate}
-  \item Ba cách dùng văn bản ngang nhau (54--55\%), còn đồ thị con viết thành danh sách cạnh đạt 35--38\%; giả thuyết rằng đưa thẳng đồ thị con sẽ tốt hơn ở câu hỏi quan hệ và nhiều bước không được ủng hộ. Chênh lệch này chưa tách được cách viết khỏi nội dung, vì hai loại ngữ cảnh không chứa cùng tập dữ kiện.
+  \item Ba cách có ngữ cảnh dạng lời văn (M1, M2, M3T) ngang nhau (54--55\%), còn đồ thị con viết thành danh sách cạnh đạt 35--38\%; giả thuyết rằng đưa thẳng đồ thị con sẽ tốt hơn ở câu hỏi quan hệ và nhiều bước không được ủng hộ. Chênh lệch này chưa tách được cách viết khỏi nội dung, vì hai loại ngữ cảnh không chứa cùng tập dữ kiện.
   \item Tìm đủ bằng chứng và dùng đúng bằng chứng là hai việc khác nhau: đồ thị con đưa đủ bằng chứng thường xuyên hơn văn bản truy xuất, nhưng tỉ lệ trả lời đúng trên các câu đó thấp hơn. Thước đo bằng chứng theo cạnh còn thô: M1 trả lời đúng 115 câu dù ngữ cảnh thiếu bằng chứng theo cạnh.
   \item Với ngữ cảnh lý tưởng và phải trả lời ngay trong một lượt, mô hình đạt 68\% (văn bản) và 56\% (đồ thị); câu sai tập trung ở các thao tác đếm, cộng, lọc và lần theo nhiều bước.
   \item Câu hỏi lộ trình và câu hỏi tổng hợp chưa cách nào giải được; ngân sách ngữ cảnh không chứa nổi một phường.
-  \item Đồ thị do LightRAG dựng giữ gần trọn quan hệ giao nhau và phường, nhưng chỉ còn khôi phục được chiều của 53\% đoạn một chiều và 47\% quy định cấm rẽ.
+  \item Đồ thị do LightRAG dựng giữ gần trọn quan hệ giao nhau và phường, nhưng chỉ còn khôi phục được chiều của 53\% đoạn một chiều và chỉ giữ được 47\% quy định cấm rẽ có trong văn bản.
 \end{enumerate}
 
 Các phát hiện 2--4 gợi ý rằng, trong điều kiện trả lời một lượt, khó khăn không chỉ nằm ở việc tìm thông tin mà còn ở việc mô hình tự tính toán trên thông tin đã có. Vòng này chưa có nhánh đối chứng cho mô hình suy luận từng bước, nên đây mới là một giả thuyết làm việc. Nó là căn cứ để vòng sau thử cả hai hướng: cho mô hình suy luận trước khi trả lời, và giao phần tính toán cho công cụ trên đồ thị (M4).

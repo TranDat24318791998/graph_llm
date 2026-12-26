@@ -1,0 +1,33 @@
+% Architecture of LightRAG, redrawn after Figure 1 of the LightRAG paper (Section 2.3).
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.6cm and 0.4cm,
+  box/.style={draw, rounded corners, align=center, font=\footnotesize, minimum height=1.45cm, text width=2.3cm},
+  data/.style={box, fill=black!6},
+  arrow/.style={-{Stealth}}]
+\node[data] (docs) {Văn bản, chia thành đoạn};
+\node[box, right=of docs] (extract) {LLM trích thực thể và quan hệ từ từng đoạn};
+\node[box, right=of extract] (describe) {LLM viết mô tả cho mỗi thực thể và quan hệ};
+\node[box, right=of describe] (merge) {Gộp các mục trùng nhau};
+\node[data, right=of merge] (index) {Đồ thị chỉ mục: thực thể, quan hệ, mô tả};
+\node[data, below=1.7cm of docs] (question) {Câu hỏi};
+\node[box, right=of question] (keywords) {LLM rút từ khóa mức chi tiết và mức khái quát};
+\node[box, right=of keywords] (retrieve) {Từ khóa chi tiết tìm thực thể; từ khóa khái quát tìm quan hệ};
+\node[box, right=of retrieve] (context) {Ngữ cảnh: thực thể, quan hệ, đoạn văn gốc};
+\node[box, right=of context] (llm) {LLM trả lời};
+\draw[arrow] (docs) -- (extract);
+\draw[arrow] (extract) -- (describe);
+\draw[arrow] (describe) -- (merge);
+\draw[arrow] (merge) -- (index);
+\draw[arrow] (question) -- (keywords);
+\draw[arrow] (keywords) -- (retrieve);
+\draw[arrow] (retrieve) -- (context);
+\draw[arrow] (context) -- (llm);
+\draw[arrow] (index.south) -- ++(0,-0.6) -| (retrieve.north);
+\node[font=\scriptsize, anchor=south west] at ([yshift=1pt]docs.north west) {Lập chỉ mục, một lần};
+\node[font=\scriptsize, anchor=south west] at ([yshift=1pt]question.north west) {Với mỗi câu hỏi};
+\end{tikzpicture}
+\caption[Kiến trúc của LightRAG.]{Kiến trúc của LightRAG. Hàng trên: LLM trích thực thể và quan hệ từ từng đoạn văn bản, viết mô tả và gộp các mục trùng nhau thành một đồ thị. Hàng dưới: khi có câu hỏi, hệ thống truy xuất ở hai mức (chi tiết và khái quát) rồi đưa thực thể, quan hệ và đoạn văn gốc vào ngữ cảnh. Đây là hệ thống dùng cho cách biểu diễn M2 của đề tài. Vẽ lại theo~\cite{guo2024lightrag}.}
+\label{fig:cited-lightrag}
+\end{figure}

@@ -5,7 +5,7 @@ Mọi độ đo trong đề tài do chương trình tính; không dùng LLM làm
 
 \subsection{Độ chính xác và F1 của tập}
 
-Độ chính xác là tỉ lệ câu hỏi được trả lời đúng. Với câu hỏi có đáp án là một tập tên đường, gọi $P$ là tập dự đoán và $T$ là tập chuẩn; độ chính xác của tập, độ phủ và F1 là
+Độ chính xác, còn gọi là tỉ lệ đúng (accuracy), là tỉ lệ câu hỏi được trả lời đúng. Với câu hỏi có đáp án là một tập tên đường, gọi $P$ là tập dự đoán và $T$ là tập chuẩn; độ chuẩn xác của tập (precision, $\mathrm{Pr}$), độ phủ của tập (recall, $\mathrm{Rc}$) và F1 là
 \[
   \mathrm{Pr} = \frac{|P \cap T|}{|P|}, \qquad
   \mathrm{Rc} = \frac{|P \cap T|}{|T|}, \qquad
@@ -19,12 +19,14 @@ Mỗi câu hỏi $q$ có tập cạnh bằng chứng $E_q \subseteq E$, là các
 \[
   \mathrm{recall}(q, c) = \frac{|E_q \cap E(c)|}{|E_q|} .
 \]
-Độ phủ bằng 1 nghĩa là ngữ cảnh chứa đủ bằng chứng. Đại lượng này cho phép tách một câu trả lời sai thành \emph{lỗi tìm thông tin} (độ phủ nhỏ hơn 1) và \emph{lỗi dùng thông tin} (độ phủ bằng 1 nhưng mô hình vẫn sai).
+Độ phủ bằng 1 nghĩa là ngữ cảnh chứa đủ bằng chứng. Đại lượng này cho phép tách một câu trả lời sai thành \emph{lỗi tìm thông tin} (độ phủ nhỏ hơn 1) và \emph{lỗi dùng thông tin} (độ phủ bằng 1 nhưng mô hình vẫn sai). Hình~\ref{fig:evidence-recall-example} minh họa cách tính.
+
+\input{sections/figures/evidence_recall_example.tex}
 
 \subsection{Công cụ thống kê}
 
 \begin{itemize}
-  \item \textbf{Khoảng tin cậy cho một tỉ lệ.} Báo cáo dùng khoảng tin cậy Wilson 95\%. Với $n$ câu hỏi, nửa độ rộng của khoảng không vượt quá khoảng $1{,}96\sqrt{0{,}25/n}$, tức khoảng 10 điểm phần trăm khi $n = 100$ và 4,4 điểm khi $n = 500$.
+  \item \textbf{Khoảng tin cậy cho một tỉ lệ.} Báo cáo dùng khoảng tin cậy Wilson 95\%. Với $n$ câu hỏi, nửa độ rộng của khoảng không vượt quá khoảng $1{,}96\sqrt{0{,}25/n}$, tức khoảng 10 điểm phần trăm khi $n = 100$ và khoảng 4 điểm khi $n = 500$.
   \item \textbf{Kiểm định McNemar} so sánh hai tỉ lệ đo trên cùng một tập câu hỏi~\cite{mcnemar1947note}, theo hướng dẫn về kiểm định ý nghĩa thống kê trong xử lý ngôn ngữ tự nhiên~\cite{dror2018hitchhiker}.
   \item \textbf{Mức đoán.} Với câu hỏi có/không, đoán ngẫu nhiên đạt 50\%; kết quả trên dạng câu hỏi này cần được đọc cạnh mức đó.
 \end{itemize}

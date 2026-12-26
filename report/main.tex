@@ -2,25 +2,45 @@
 % Layout values (margins, 13pt, 1.5 line spacing) are assumptions until the
 % university's formatting rules are checked.
 \documentclass[12pt,a4paper,oneside]{report}
-\usepackage[fontsize=13pt]{scrextend}
+% "main_paper.tex" defines \paperstyle before loading this file: the same report
+% set in the usual font and size of a paper (Latin Modern, 11pt, single line spacing). Nothing else differs.
+\ifdefined\paperstyle
+  \usepackage[fontsize=11pt]{scrextend}
+\else
+  \usepackage[fontsize=13pt]{scrextend}
+\fi
 \usepackage[a4paper,left=3.5cm,right=2cm,top=3cm,bottom=3cm]{geometry}
 
 % Fonts are loaded by file name because Tectonic does not register its bundled
 % fonts with the system. TeX Gyre Termes is a Times New Roman equivalent.
 \usepackage{fontspec}
-\setmainfont{texgyretermes}[
-  Extension=.otf,
-  UprightFont=*-regular,
-  BoldFont=*-bold,
-  ItalicFont=*-italic,
-  BoldItalicFont=*-bolditalic]
-\setmonofont{texgyrecursor}[
-  Extension=.otf,
-  UprightFont=*-regular,
-  BoldFont=*-bold,
-  ItalicFont=*-italic,
-  BoldItalicFont=*-bolditalic,
-  Scale=0.9]
+\ifdefined\paperstyle
+  \setmainfont{lmroman10}[
+    Extension=.otf,
+    UprightFont=*-regular,
+    BoldFont=*-bold,
+    ItalicFont=*-italic,
+    BoldItalicFont=*-bolditalic]
+  \setmonofont{lmmono10}[
+    Extension=.otf,
+    UprightFont=*-regular,
+    ItalicFont=*-italic,
+    BoldFont=lmmonolt10-bold]
+\else
+  \setmainfont{texgyretermes}[
+    Extension=.otf,
+    UprightFont=*-regular,
+    BoldFont=*-bold,
+    ItalicFont=*-italic,
+    BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[
+    Extension=.otf,
+    UprightFont=*-regular,
+    BoldFont=*-bold,
+    ItalicFont=*-italic,
+    BoldItalicFont=*-bolditalic,
+    Scale=0.9]
+\fi
 
 \usepackage{polyglossia}
 \setdefaultlanguage{vietnamese}
@@ -43,7 +63,20 @@
 \usepackage[hidelinks]{hyperref}
 
 \graphicspath{{images/}}
-\onehalfspacing
+
+% Let text share a page with floats, and stack the floats of a float-only page from
+% the top, so that pages are not left half empty.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{18pt}
+\makeatother
+\ifdefined\paperstyle\singlespacing\else\onehalfspacing\fi
 \emergencystretch=2em
 \captionsetup{font=small,labelfont=bf}
 \setlist{itemsep=2pt,topsep=4pt}

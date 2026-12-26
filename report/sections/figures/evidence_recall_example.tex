@@ -1,0 +1,28 @@
+% Evidence recall on a small example (Section 3.4).
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  vertex/.style={circle, draw, fill=white, inner sep=1pt, minimum size=0.36cm},
+  both/.style={line width=2.2pt},
+  missing/.style={line width=2.2pt, dash pattern=on 4pt off 3pt},
+  extra/.style={line width=0.8pt, black!45},
+  lbl/.style={font=\scriptsize}]
+\coordinate (p1) at (0,0); \coordinate (p2) at (1.8,0); \coordinate (p3) at (3.6,0); \coordinate (p4) at (5.4,0);
+\coordinate (p5) at (1.8,1.4); \coordinate (p6) at (3.6,1.4); \coordinate (p7) at (3.6,-1.4);
+\draw[both] (p1) -- (p2);
+\draw[both] (p2) -- (p3);
+\draw[missing] (p3) -- (p4);
+\draw[both] (p2) -- (p5);
+\draw[extra] (p3) -- (p6);
+\draw[extra] (p3) -- (p7);
+\foreach \p in {p1,p2,p3,p4,p5,p6,p7} {\node[vertex] at (\p) {};}
+\begin{scope}[xshift=6.6cm, yshift=1.2cm]
+\draw[both] (0,0) -- (0.9,0); \node[lbl, anchor=west] at (1.05,0) {cạnh bằng chứng, có trong ngữ cảnh (3)};
+\draw[missing] (0,-0.6) -- (0.9,-0.6); \node[lbl, anchor=west] at (1.05,-0.6) {cạnh bằng chứng, thiếu trong ngữ cảnh (1)};
+\draw[extra] (0,-1.2) -- (0.9,-1.2); \node[lbl, anchor=west] at (1.05,-1.2) {cạnh thừa trong ngữ cảnh (2)};
+\node[lbl, anchor=west, align=left] at (0,-2.15) {$|E_q| = 4$, \quad $|E_q \cap E(c)| = 3$\\[2pt]$\mathrm{recall}(q, c) = 3/4 = 0{,}75$};
+\end{scope}
+\end{tikzpicture}
+\caption[Ví dụ tính độ phủ bằng chứng.]{Ví dụ tính độ phủ bằng chứng. Câu hỏi cần bốn cạnh; ngữ cảnh mô tả năm cạnh, trong đó ba cạnh là bằng chứng. Độ phủ là 0,75: nếu mô hình trả lời sai, câu này được xếp vào lỗi tìm thông tin. Nếu cả bốn cạnh đều có mặt mà mô hình vẫn sai, đó là lỗi dùng thông tin.}
+\label{fig:evidence-recall-example}
+\end{figure}

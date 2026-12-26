@@ -1,0 +1,51 @@
+% Idea of Adaptive-RAG, redrawn after Figure 2 of the Adaptive-RAG paper (Section 2.5).
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners, align=center, font=\footnotesize, minimum height=0.85cm, text width=2.1cm},
+  data/.style={box, fill=black!6},
+  wide/.style={box, text width=3.6cm},
+  note/.style={font=\footnotesize\itshape, anchor=west},
+  title/.style={font=\footnotesize\bfseries, anchor=west},
+  arrow/.style={-{Stealth}}]
+% (A) one retrieval step
+\node[title] at (0, 0.85) {(A) Truy xuất một lần:};
+\node[note] at (3.9, 0.85) {thiếu chính xác với câu hỏi phức tạp};
+\node[data, anchor=west] (qa) at (0, 0) {Câu hỏi};
+\node[box, anchor=west] (ra) at (3.0, 0) {Truy xuất};
+\node[box, anchor=west] (la) at (6.0, 0) {LLM};
+\node[data, anchor=west] (aa) at (9.0, 0) {Câu trả lời};
+\draw[arrow] (qa) -- (ra);
+\draw[arrow] (ra) -- (la);
+\draw[arrow] (la) -- (aa);
+% (B) several retrieval steps
+\node[title] at (0, -1.45) {(B) Truy xuất nhiều lần:};
+\node[note] at (4.2, -1.45) {tốn kém với câu hỏi đơn giản};
+\node[data, anchor=west] (qb) at (0, -2.3) {Câu hỏi};
+\node[box, anchor=west] (rb) at (3.0, -2.3) {Truy xuất};
+\node[box, anchor=west] (lb) at (6.0, -2.3) {LLM};
+\node[data, anchor=west] (ab) at (9.0, -2.3) {Câu trả lời};
+\draw[arrow] (qb) -- (rb);
+\draw[arrow] (rb) -- (lb);
+\draw[arrow] (lb) -- (ab);
+\draw[arrow] (lb.south) -- ++(0,-0.4) -| (rb.south);
+\node[font=\scriptsize] at (5.75, -3.33) {lặp lại nhiều vòng};
+% (C) choose per question
+\node[title] at (0, -4.35) {(C) Chọn theo độ phức tạp của câu hỏi};
+\node[data, anchor=west] (qc) at (0, -6.3) {Câu hỏi};
+\node[box, anchor=west] (cc) at (3.0, -6.3) {Bộ phân loại độ phức tạp};
+\node[wide, anchor=west] (c1) at (6.6, -5.2) {Đơn giản: không truy xuất};
+\node[wide, anchor=west] (c2) at (6.6, -6.3) {Vừa: truy xuất một lần};
+\node[wide, anchor=west] (c3) at (6.6, -7.4) {Phức tạp: truy xuất nhiều lần};
+\node[data, anchor=west] (ac) at (12.0, -6.3) {Câu trả lời};
+\draw[arrow] (qc) -- (cc);
+\draw[arrow] (cc.east) -- ++(0.35,0) |- (c1.west);
+\draw[arrow] (cc.east) -- (c2.west);
+\draw[arrow] (cc.east) -- ++(0.35,0) |- (c3.west);
+\draw[arrow] (c1.east) -- ++(0.45,0) |- (ac.west);
+\draw[arrow] (c2.east) -- (ac.west);
+\draw[arrow] (c3.east) -- ++(0.45,0) |- (ac.west);
+\end{tikzpicture}
+\caption[Ý tưởng chọn cách truy xuất theo câu hỏi của Adaptive-RAG.]{Ý tưởng chọn cách truy xuất theo câu hỏi của Adaptive-RAG. (A) Truy xuất một lần thiếu chính xác với câu hỏi phức tạp; (B) truy xuất nhiều lần tốn kém với câu hỏi đơn giản; (C) một bộ phân loại chọn cách xử lý theo độ phức tạp của câu hỏi. RQ4 của luận văn theo cùng ý tưởng, nhưng chọn giữa các cách biểu diễn đồ thị. Vẽ lại theo~\cite{jeong2024adaptiverag}.}
+\label{fig:cited-adaptiverag}
+\end{figure}
