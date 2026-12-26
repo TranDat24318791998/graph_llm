@@ -37,7 +37,11 @@ cache/
 runs_smoke/
 
 # LaTeX build output of the thesis report
-report/build/
+!report/build/
+report/build/*
+# The two built report PDFs are versioned; commit them at submission milestones.
+!report/build/main.pdf
+!report/build/main_paper.pdf
 
 # Downloaded copies of cited works (publishers' copyright; see refs/README.md)
 refs/pdf/
